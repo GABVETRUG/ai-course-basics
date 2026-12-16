@@ -4,16 +4,28 @@ Nella 23.26.4 il linguaggio PL/SQL non cambia: le note ufficiali consultate a fi
 modifiche alla PL/SQL Language Reference per questa release update. Le novità che toccano chi scrive PL/SQL sono
 quelle SQL della 23.26.4; le novità del linguaggio sono arrivate con le release update 23.26.x precedenti e con la 23ai.
 
-Tutti gli esempi marcati **verificato** sono stati eseguiti su Oracle AI Database 26ai Free 23.26.3 con lo schema HR.
-Gli script sono in `verifiche/plsql/`.
+Gli esempi marcati **verificato** sono stati eseguiti con lo schema HR su Oracle AI Database 26ai Free 23.26.3
+(script in `verifiche/plsql/`) e, per le novità della 23.26.4, su Free 23.26.4 (script in `verifiche/sulla_23_26_4/`).
+Lo stesso contenuto, in forma di presentazione, è nelle slide `slide-novita-plsql/`.
 
 ## Cosa porta la 23.26.4 a chi scrive PL/SQL
 
 - **`CREATE MACRO`**: per una SQL macro non serve più una funzione PL/SQL che restituisce il testo SQL in una
   stringa. La documentazione (Database Reference, modifiche della 23.26.4) aggiunge le viste `ALL_MACRO_PARAMETERS`,
   `DBA_MACRO_PARAMETERS` e `USER_MACRO_PARAMETERS`; su 23.26.3 `USER_MACRO_PARAMETERS` non esiste (ORA-00942).
-- **Macro nella clausola `WITH`**: fino alla 23.26.3 una macro chiamata dentro una CTE dava ORA-64630.
-  Dettagli e casi limite nelle slide `slide-macro-with/`.
+  Verificato sulla 23.26.4:
+  - il corpo viene controllato al `CREATE`: ORA-00936 per un errore di sintassi, ORA-00904 per una colonna che non
+    esiste, e la macro non viene creata (con la funzione l'errore emergeva solo all'uso, ORA-64626);
+  - in `USER_OBJECTS` le macro hanno `OBJECT_TYPE = 'UNDEFINED'`; il corpo è in `USER_MACROS.DEFINITION`, i
+    parametri in `USER_MACRO_PARAMETERS`;
+  - `DROP MACRO` e `DROP MACRO IF EXISTS` funzionano; il `DROP` di una macro che non esiste dà ORA-04043;
+  - una macro scalare non si assegna in PL/SQL (PLS-00905): si usa dentro una `SELECT … INTO`;
+  - un parametro con lo stesso nome di una colonna la nasconde: `where department_id = department_id` conta 107
+    righe su 107, mentre con la funzione `SQL_MACRO` ne contava 106. Con i nomi qualificati,
+    `e.department_id = by_dept.department_id`, il risultato è quello giusto, 45.
+- **Macro nella clausola `WITH`**: fino alla 23.26.3 una macro chiamata dentro una CTE dava ORA-64630; sulla 23.26.4
+  funziona (verificato), anche con una funzione `WITH FUNCTION … SQL_MACRO`. Dettagli e casi limite nelle slide
+  `slide-macro-with/`.
 - **`FETCH FIRST … FOR UPDATE SKIP LOCKED`**: il cursore di un processo che preleva lavori da una tabella diventa una
   sola query.
 
@@ -38,14 +50,48 @@ Gli script sono in `verifiche/plsql/`.
   Fino alla 23.26.3 la stessa query dava ORA-02014 e serviva un cursore `FOR UPDATE SKIP LOCKED` letto con
   `BULK COLLECT … LIMIT` (verificato: con `SKIP LOCKED` il lock avviene al `FETCH`, quindi si bloccano solo le righe
   lette).
-- **`UUID(7)` e `UUID(5, …)`**: su 23.26.3 `UUID` e `RAW_TO_UUID` non si possono chiamare come funzioni PL/SQL
-  (PLS-00201, verificato). Si usano dentro un'istruzione SQL:
+
+  Verificato sulla 23.26.4: due worker lanciati insieme su una coda di 20 lavori hanno preso i lavori 1–5 e 6–10,
+  perché le righe bloccate da un altro worker non contano nel limite. `NOWAIT` e `WAIT n` danno ORA-00054,
+  `WHERE CURRENT OF` funziona. `OFFSET`, `PERCENT` e `WITH TIES` non sono ammessi con `FOR UPDATE` (ORA-01786);
+  `FETCH FIRST … PARTITION BY` funziona con `FOR UPDATE` ma non con `SKIP LOCKED`.
+- **`UUID(7)` e `UUID(5, …)`**: `UUID` e `RAW_TO_UUID` non si possono chiamare come funzioni PL/SQL (PLS-00201,
+  verificato su 23.26.3 e ancora sulla 23.26.4). Si usano dentro un'istruzione SQL:
 
   ```sql
-  select raw_to_uuid(uuid()) into l_id;
+  select raw_to_uuid(uuid(7)) into l_id;
   ```
 
-  Sulla 23.26.4 è da verificare.
+  Sulla 23.26.4 `IS_UUID`, `RAW_TO_UUID` e `UUID_TO_RAW` accettano anche v5 e v7; `DEFAULT uuid(7)` su una colonna
+  dà ancora ORA-00907, mentre `DEFAULT uuid()` funziona.
+- **`DBMS_AI_AGENT`** (nuovo): agenti AI descritti da una specifica JSON e salvati nel database: `create_agent`,
+  `execute_agent` ed `execute_immediate` (restituiscono un CLOB, con una variante che restituisce anche la traccia
+  dell'esecuzione), `describe_agent`, `list_agents`, `delete_agent`; viste `USER_AI_AGENTS` e `V$AGENT_EXEC_STAT`. La
+  specifica viene validata: con `'{}'` `create_agent` dà ORA-50700. Non eseguito oltre: serve un LLM configurato.
+- **`DBMS_AI_GRAPHRAG`** (nuovo): un knowledge graph costruito dalla colonna di testo di una tabella
+  (`create_knowledge_graph`, con `dml_maintenance` per seguire le modifiche alla tabella) e interrogato con ricerca
+  `VECTOR`, `GRAPH` o `HYBRID` (`query_knowledge_graph`, che con `generate_answer => true` restituisce anche la
+  risposta). Non eseguito: servono un modello di embedding e un LLM.
+- **`UTL_TO_ANNOTATE_DATA`** (nuovo): annotazioni gestite da PL/SQL, anche su procedure, funzioni e package, dove la
+  clausola SQL `ANNOTATIONS` non arriva (`alter procedure … annotations` dà ORA-00922). Verificato:
+
+  ```sql
+  begin
+    utl_to_annotate_data.add('Descrizione', 'Ricalcola gli stipendi a fine mese',
+                             'HR.AGGIORNA_STIPENDI', 'PROCEDURE');
+  end;
+  /
+  select utl_to_annotate_data.get('Descrizione', 'HR.AGGIORNA_STIPENDI', 'PROCEDURE');
+  ```
+
+  Sono annotazioni standard: compaiono in `USER_ANNOTATIONS_USAGE` con il nome in maiuscolo (`DESCRIZIONE`).
+  `replace` cambia il valore, `remove` lo toglie, e una `get` su un'annotazione che non c'è più dà ORA-20001.
+- **Altre API nuove**, trovate confrontando i dizionari di Free 23.26.3 e 23.26.4 e non eseguite: in
+  `DBMS_EXT_TABLE_CACHE` le procedure `*_LAST_N_DAYS` e `BACKGROUND_LOAD`; in `DBMS_ADDM` le regole (`REGISTER_RULE`,
+  `ENABLE_RULE`, `ANALYZE_RULE`), con il nuovo package `DBMS_ADDM_UTIL`; `DBMS_VECTOR.UTL_TO_GENERATE_TEXTS`;
+  `DBMS_MVIEW.GET_EXTTAB_DELTA`; `DBMS_WORKLOAD_REPOSITORY.IS_REMOTE_AWR_ENABLED` e `REBUILD_STORAGE`. Sono stati tolti
+  `DBMS_TG_DBG` e `DBMS_ROUTER_ADMIN.ADD_MAP_ENTRY`/`REMOVE_MAP_ENTRY`. Il confronto si rifà con
+  `verifiche/sulla_23_26_4/confronta_dizionari.sh`.
 
 ## Novità delle release update 23.26.x
 
@@ -211,9 +257,13 @@ Restituisce la struttura della tabella come JSON (colonne, tipi, obbligatorietà
 
 ## Package nuovi o aggiornati
 
-Dalla documentazione, non provati: `DBMS_VECTOR`, `DBMS_VECTOR_CHAIN`, `DBMS_HYBRID_VECTOR`, `DBMS_DICTIONARY_CHECK`;
+Dalla documentazione, non eseguiti: `DBMS_VECTOR`, `DBMS_VECTOR_CHAIN`, `DBMS_HYBRID_VECTOR`, `DBMS_DICTIONARY_CHECK`;
 `DBMS_CRYPTO` con SHA-3, SM2, SM3, SM4 ed ECDH; `DBMS_SQL_FIREWALL.APPEND_ALLOW_LIST_SINGLE_SQL`; digest SHA-256 in
 `UTL_HTTP`.
+
+Nel dizionario della Free 23.26.4 (immagine slim) ci sono `DBMS_DICTIONARY_CHECK` (75 sottoprogrammi),
+`DBMS_SQL_FIREWALL.APPEND_ALLOW_LIST_SINGLE_SQL` e la specifica di `DBMS_CRYPTO` cita gli algoritmi nuovi;
+`DBMS_VECTOR_CHAIN` e `DBMS_HYBRID_VECTOR` invece mancano: l'immagine slim omette alcuni componenti del database.
 
 ## Fonti
 

@@ -154,6 +154,9 @@ select salary,
        bar_chart ( salary, 24000, 0, 20, '#' ) max_24000_20_chars
 from   hr.employees;
 
+-- La barra è sempre lunga quanto la larghezza, completata da spazi. Con i blocchi Unicode la lunghezza
+-- va all'ottavo più vicino, ma un resto sotto 0,95 ottavi non si disegna: 17000 su 24000 dà 7 blocchi.
+
 -- Percentuali: quota della spesa per stipendi per reparto
 select department_name,
        round(100 * ratio_to_report(sum(salary)) over (), 1) pct,

@@ -85,6 +85,7 @@ def code(src, tag="any", title="SQL", lang="sql"):
 PROV = {
     "slide": '<span class="chip slide">slide 23.26.4</span>',
     "run": '<span class="chip run">eseguito 23.26.3</span>',
+    "run4": '<span class="chip run">eseguito 23.26.4</span>',
     "exp": '<span class="chip exp">atteso</span>',
 }
 
@@ -207,8 +208,8 @@ IDX_OUT = tbl([("CHIAVE", 21, "l"), ("FOGLIE", 6, "r"), ("PCT", 3, "r"), ("RIEMP
     ("UUID v7, 1 riga/ms", 676, 100, "██████████"),
     ("UUID v4 (casuale)", 985, 69, "██████▉"),
     ("UUID v7, 5 righe/ms", 1154, 59, "█████▉"),
-    ("UUID v7, 100 righe/ms", 1328, 51, "█████▏"),
-    ("UUID v7, 25 righe/ms", 1333, 51, "█████▏"),
+    ("UUID v7, 100 righe/ms", 1328, 51, "█████"),
+    ("UUID v7, 25 righe/ms", 1333, 51, "█████"),
 ])
 
 BAR_SLIDE = tbl([("SALARY", 10, "r"), ("MAX_100", 10, "l"), ("MAX_24000", 10, "l"), ("MAX_24000_20_CHARS", 20, "l")], [
@@ -723,23 +724,27 @@ S.append(section("bar-chart", "BAR_CHART ( valore, massimo, minimo, larghezza, s
       "<tr><td><code>larghezza</code></td><td>10</td><td>Caratteri della barra piena.</td></tr>"
       "<tr><td><code>simbolo</code></td><td>blocchi Unicode</td><td>Se omesso, la parte frazionaria è disegnata con i "
       "blocchi parziali ▏▎▍▌▋▊▉; con un simbolo scelto, per esempio <code>'#'</code>, la lunghezza viene arrotondata "
-      "all'intero.</td></tr>"
+      "all'intero. Il simbolo deve essere un solo carattere (ORA-60708).</td></tr>"
       "</tbody></table></div>"
-    + p("La lunghezza vale (valore − minimo) ÷ (massimo − minimo) × larghezza. Oltre il massimo la barra resta piena.")
+    + p("La lunghezza vale (valore − minimo) ÷ (massimo − minimo) × larghezza: sotto il minimo la barra è vuota, oltre "
+        "il massimo resta piena. Con i blocchi Unicode va all'ottavo di carattere più vicino, ma un resto inferiore a "
+        "0,95 ottavi non viene disegnato. La stringa restituita è sempre lunga quanto la larghezza, completata da "
+        "spazi; con un valore NULL il risultato è NULL.")
     + h3("L'esempio della slide")
     + code("""select salary,
        ⟦bar_chart ( salary )⟧ max_100,
        ⟦bar_chart ( salary, 24000 )⟧ max_24000,
        ⟦bar_chart ( salary, 24000, 0, 20, '#' )⟧ max_24000_20_chars
 from   hr.employees;""", "new")
-    + out(BAR_SLIDE, "slide", "Risultato (ricopiato dalla slide)")
+    + out(BAR_SLIDE, "run4", "Risultato (identico alla slide)")
     + ul([
         "<strong>MAX_100:</strong> con la scala predefinita 0–100 ogni stipendio supera il massimo, quindi tutte le "
         "barre sono piene. La scala predefinita è pensata per le percentuali.",
-        "<strong>MAX_24000:</strong> 9.000 su 24.000 vale 3,75 caratteri: tre blocchi pieni e uno da tre quarti.",
+        "<strong>MAX_24000:</strong> 9.000 su 24.000 vale 3,75 caratteri: tre blocchi pieni e uno da tre quarti. "
+        "17.000 vale 7,08 caratteri: il resto, due terzi di ottavo, è sotto la soglia di 0,95 e restano sette "
+        "blocchi pieni.",
         "<strong>MAX_24000_20_CHARS:</strong> con <code>'#'</code> e larghezza 20, 9.000 vale 7,5 caratteri e diventa "
-        "8 <code>#</code>; 17.000 vale 14,2 e diventa 14. Ho riprodotto tutti i conteggi della colonna con "
-        "<code>RPAD</code> e <code>ROUND</code>.",
+        "8 <code>#</code>; 17.000 vale 14,2 e diventa 14: la lunghezza è arrotondata come con <code>ROUND</code>.",
     ])
     + h3("Esempi")
     + '<h4>Percentuali</h4>'
@@ -751,7 +756,7 @@ from   hr.employees
 join   hr.departments using (department_id)
 group  by department_name
 order  by pct desc;""", "new")
-    + out(SHARE_OUT, "exp")
+    + out(SHARE_OUT, "run4")
     + '<h4>Istogramma con scala automatica</h4>'
     + p("Passando come massimo <code>MAX(...) OVER ()</code>, la riga più alta riempie sempre la barra, qualunque "
         "siano i valori.")
@@ -761,7 +766,7 @@ order  by pct desc;""", "new")
 from   hr.employees
 group  by extract(year from hire_date)
 order  by anno;""", "new")
-    + out(HIST_OUT, "exp")
+    + out(HIST_OUT, "run4")
     + '<h4>Insieme alle finestre temporali</h4>'
     + p("Assunzioni nei due anni successivi, calcolate ogni sei mesi con <code>HOP</code> (vedi più sotto): la "
         "colonna di barre diventa un piccolo grafico dell'andamento.")
@@ -771,30 +776,45 @@ order  by anno;""", "new")
 from   ⟦hop ( hr.employees, columns ( hire_date ), interval '6' month, interval '2' year )⟧
 group  by window_start
 order  by window_start;""", "new")
-    + out(HOP_BAR, "exp")
+    + out(HOP_BAR, "run4")
     + '<h4>Prima della 23.26.4</h4>'
     + p("Le stesse barre si ottengono con <code>RPAD</code> per un simbolo ASCII e con <code>UNISTR</code> per i "
-        "blocchi Unicode. È anche il modo più chiaro di spiegare cosa calcola la funzione.")
-    + code("""-- come bar_chart(salary, 24000, 0, 20, '#')
-select salary,
-       rpad('#', round((salary - 0) / (24000 - 0) * 20), '#') barra
-from   hr.employees;
-
--- come bar_chart(salary, 24000): blocchi pieni + un blocco parziale in ottavi
+        "blocchi Unicode. È anche il modo più chiaro di spiegare cosa calcola la funzione: sulla 23.26.4 queste due "
+        "query restituiscono esattamente le stringhe di <code>BAR_CHART</code>, spazi finali compresi, per tutti i "
+        "107 dipendenti e in oltre 400.000 combinazioni di valore, minimo, massimo e larghezza.")
+    + code("""-- come bar_chart(salary, 24000, 0, 20, '#'): lunghezza arrotondata, poi spazi fino a 20
 with d as (
-  select salary, least(greatest((salary - 0) / (24000 - 0), 0), 1) * 10 x
+  select salary, least(greatest((salary - 0) / (24000 - 0), 0), 1) * 20 x
   from   hr.employees
 )
 select salary,
-       replace(rpad(' ', trunc(x)), ' ', unistr('\\2588'))
-       || substr(unistr(' \\258F\\258E\\258D\\258C\\258B\\258A\\2589'), round(mod(x, 1) * 8) + 1, 1) barra
-from   d;""", "old")
+       rpad(nvl(rpad('#', round(x), '#'), ' '), 20) barra   -- rpad('#', 0) è NULL
+from   d;
+
+-- come bar_chart(salary, 24000): lunghezza in ottavi di carattere, poi spazi fino a 10
+with d as (
+  select salary, least(greatest((salary - 0) / (24000 - 0), 0), 1) * 10 * 8 ottavi
+  from   hr.employees
+), n as (
+  select salary,
+         case when mod(ottavi, 8) < 0.95 then trunc(ottavi / 8) * 8   -- resto troppo piccolo: non si disegna
+              else round(ottavi)                                      -- altrimenti all'ottavo più vicino
+         end disegnati
+  from   d
+)
+select salary,
+       rpad(replace(rpad(' ', trunc(disegnati / 8)), ' ', unistr('\\2588'))
+            || substr(unistr(' \\258F\\258E\\258D\\258C\\258B\\258A\\2589'), mod(disegnati, 8) + 1, 1), 10) barra
+from   n;""", "old")
     + warn([
         "<strong>Ordine dei parametri.</strong> Il secondo parametro è il massimo, il terzo il minimo.",
         "<strong>Scala predefinita.</strong> 0–100 va bene per le percentuali; per altri valori passa sempre il "
         "massimo, o calcolalo con <code>MAX() OVER ()</code>.",
         "<strong>Caratteri.</strong> I blocchi Unicode richiedono un client e un font che li mostrino; se vedi simboli "
         "strani usa un simbolo ASCII come <code>'#'</code>.",
+        "<strong>Spazi finali.</strong> La barra è completata da spazi fino alla larghezza: <code>LENGTH</code> "
+        "restituisce sempre la larghezza e ciò che segue resta allineato. Per confronti o concatenazioni senza spazi "
+        "usa <code>RTRIM</code>.",
         "<strong>È per l'esplorazione.</strong> Utile in aula, nel debug e nei report testuali; non sostituisce un "
         "grafico.",
     ])
@@ -1196,10 +1216,12 @@ completi e gli errori da evitare.</p>
 <p>Ho installato Oracle AI Database 26ai Free 23.26.3, la release precedente, con lo schema HR ufficiale: lo stesso
 delle slide, con 107 dipendenti assunti tra il 2011 e il 2018. Lì ho eseguito i workaround tradizionali, registrato
 gli errori e ricostruito con SQL classico i risultati delle slide, che coincidono. La 23.26.4 non era disponibile:
-gli output delle nuove funzioni che non compaiono nelle slide sono calcolati con query equivalenti.</p>
+gli output delle nuove funzioni che non compaiono nelle slide sono calcolati con query equivalenti. Gli esempi di
+<code>BAR_CHART</code> sono stati poi rieseguiti su Oracle AI Database 26ai Free 23.26.4.</p>
 <ul class="legend">
 <li><span class="chip slide">slide 23.26.4</span> output delle slide di Oracle</li>
 <li><span class="chip run">eseguito 23.26.3</span> eseguito sulla release precedente</li>
+<li><span class="chip run">eseguito 23.26.4</span> eseguito sulla 23.26.4</li>
 <li><span class="chip exp">atteso</span> calcolato con una query equivalente</li>
 <li><mark class="nw lg">evidenziato</mark> sintassi nuova della 23.26.4</li>
 </ul>
@@ -1210,8 +1232,9 @@ gli output delle nuove funzioni che non compaiono nelle slide sono calcolati con
 <section class="feat intro"><header class="feat-h"><p class="eyebrow">In sintesi</p><h2>Cosa cambia</h2></header>
 {SUMMARY}</section>
 {"".join(S)}
-<footer class="foot">Prove eseguite il 26 ottobre 2026 su Oracle AI Database 26ai Free 23.26.3.0.0 (immagine
-container gvenzl/oracle-free) con lo schema HR di oracle-samples/db-sample-schemas.</footer>
+<footer class="foot">Prove eseguite il 26 ottobre 2026 su Oracle AI Database 26ai Free 23.26.3.0.0 e, per
+<code>BAR_CHART</code>, il 16 dicembre 2026 su 23.26.4.0.0 (immagini container gvenzl/oracle-free) con lo schema HR
+di oracle-samples/db-sample-schemas.</footer>
 </main>
 <script>
 {JS}

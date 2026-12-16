@@ -191,25 +191,37 @@ end;
 
 
 -- ---------------------------------------------------------------------
--- 4. BAR_CHART emulato
+-- 4. BAR_CHART emulato: sulla 23.26.4 queste query danno le stesse stringhe di BAR_CHART
 --    bar_chart(val, max, min, larghezza, '#')  ~  rpad + round
---    bar_chart(val, max, min, larghezza)       ~  blocchi Unicode a ottavi
+--    bar_chart(val, max, min, larghezza)       ~  blocchi Unicode a ottavi: all'ottavo più vicino,
+--                                                 ma un resto sotto 0,95 ottavi non si disegna
+--    In entrambi i casi la barra è completata da spazi fino alla larghezza.
 -- ---------------------------------------------------------------------
-select salary,
-       rpad('#', round((salary - 0) / (24000 - 0) * 20), '#') max_24000_20_chars
-from   hr.employees
-where  employee_id between 100 and 106
-order  by salary desc;
-
 with d as (
-  select salary, least(greatest((salary - 0) / (24000 - 0), 0), 1) * 10 x
+  select salary, least(greatest((salary - 0) / (24000 - 0), 0), 1) * 20 x
   from   hr.employees
   where  employee_id between 100 and 106
 )
 select salary,
-       replace(rpad(' ', trunc(x)), ' ', unistr('\2588'))
-       || substr(unistr(' \258F\258E\258D\258C\258B\258A\2589'), round(mod(x, 1) * 8) + 1, 1) max_24000
+       rpad(nvl(rpad('#', round(x), '#'), ' '), 20) max_24000_20_chars
 from   d
+order  by salary desc;
+
+with d as (
+  select salary, least(greatest((salary - 0) / (24000 - 0), 0), 1) * 10 * 8 ottavi
+  from   hr.employees
+  where  employee_id between 100 and 106
+), n as (
+  select salary,
+         case when mod(ottavi, 8) < 0.95 then trunc(ottavi / 8) * 8
+              else round(ottavi)
+         end disegnati
+  from   d
+)
+select salary,
+       rpad(replace(rpad(' ', trunc(disegnati / 8)), ' ', unistr('\2588'))
+            || substr(unistr(' \258F\258E\258D\258C\258B\258A\2589'), mod(disegnati, 8) + 1, 1), 10) max_24000
+from   n
 order  by salary desc;
 
 -- Istogramma: assunzioni per anno

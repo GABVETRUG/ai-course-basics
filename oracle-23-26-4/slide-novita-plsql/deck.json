@@ -1,0 +1,20 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-10-27T11:00:00Z"},
+  "lists": "css",
+  "title": "Novità PL/SQL 26ai",
+  "order": ["cover", "mappa", "resettable", "resettable-prova", "nowait", "worker", "worker-prova", "macro", "macro-prova", "ai-package", "annotate", "altre-api", "boolean-case", "ifexists-json", "transpiler", "vector-pkg", "riepilogo"],
+  "sections": {
+    "s1": {"description": "Dove sono arrivate le novità PL/SQL fino alla 23.26.4", "start": "cover"},
+    "s2": {"description": "Le novità delle release update 23.26.x", "start": "resettable"},
+    "s3": {"description": "Cosa porta la 23.26.4 a chi scrive PL/SQL, verificato su 23.26.4", "start": "worker"},
+    "s4": {"description": "Le funzionalità 23ai ancora poco conosciute", "start": "boolean-case"},
+    "s5": {"description": "Riepilogo e risultati sulla 23.26.4", "start": "riepilogo"}
+  },
+  "faces": {
+    "archivo": {"family": "Archivo", "href": "https://fonts.googleapis.com/css2?family=Archivo:wght@600..800&display=swap"},
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"},
+    "ibm-plex-mono": {"family": "IBM Plex Mono", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

@@ -1,0 +1,24 @@
+<section id="nowait" data-transition="fade" style="background:#F3F5F7;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">23.26.2 · lock</p>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:700;line-height:1.1;color:#16212B">WAIT e NOWAIT anche nelle DML</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:48px">
+<div style="width:1000px;background:#0F1A22;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">In PL/SQL</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">declare</span><br>&#160;&#160;e_riga_occupata <span style="color:#7CC3E0">exception</span>;<br>&#160;&#160;<span style="color:#7CC3E0">pragma exception_init</span>(e_riga_occupata, <span style="color:#C7A8F2">-54</span>);<br><span style="color:#7CC3E0">begin</span><br>&#160;&#160;<span style="color:#7CC3E0">update</span> hr.employees <span style="color:#7CC3E0">set</span> salary = salary + <span style="color:#C7A8F2">1</span><br>&#160;&#160;<span style="color:#7CC3E0">where</span>&#160;&#160;employee_id = <span style="color:#C7A8F2">100</span><br>&#160;&#160;<span style="color:#F2C14E">wait 3</span>;<br><span style="color:#7CC3E0">exception</span><br>&#160;&#160;<span style="color:#7CC3E0">when</span> e_riga_occupata <span style="color:#7CC3E0">then</span><br>&#160;&#160;&#160;&#160;dbms_output.put_line(<span style="color:#E9C27F">'Riga occupata da un''altra sessione'</span>);<br><span style="color:#7CC3E0">end</span>;<br>/</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:row"><p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;color:#1C6A40;background:#DBEFE2;padding:4px 16px;border-radius:24px">Eseguito su 23.26.3</p></div>
+<table style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:24px;color:#16212B">
+<tr style="background:#DCE4E9"><th style="width:50%;text-align:left">Istruzione</th><th style="width:50%;text-align:left">Esito</th></tr>
+<tr><td style="text-align:left">update … nowait</td><td style="text-align:left;color:#A1262C">ORA-00054 subito</td></tr>
+<tr><td style="text-align:left">update … wait 3</td><td style="text-align:left;color:#A1262C">ORA-00054 dopo 3 s</td></tr>
+<tr><td style="text-align:left">righe non bloccate</td><td style="text-align:left;color:#1C6A40">aggiornate (5 righe)</td></tr>
+</table>
+<p style="font-size:28px;line-height:1.4;color:#46545F">Prima esistevano solo per SELECT … FOR UPDATE e LOCK TABLE; ora valgono per INSERT, UPDATE, DELETE e MERGE.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566573">Eseguito su 23.26.3 con la riga 100 bloccata da un’altra sessione · fonte: blog All Things SQL</p>
+<aside>Fino alla 23.26.1 una UPDATE su una riga bloccata da un’altra transazione restava in attesa senza limite. Dalla 23.26.2 si può scrivere NOWAIT, per avere subito ORA-00054, oppure WAIT n per aspettare al massimo n secondi. Prova eseguita su 23.26.3 con una sessione che tiene bloccato il dipendente 100: NOWAIT risponde in 0,00 secondi, WAIT 3 in 3,00 secondi, entrambi con ORA-00054; la stessa istruzione su righe libere (reparto 60) aggiorna 5 righe. In PL/SQL l’errore si intercetta con un’eccezione associata al codice -54, come nel blocco a sinistra.</aside>
+</section>

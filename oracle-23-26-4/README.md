@@ -15,28 +15,35 @@ Questa cartella è indipendente dal resto del repository (il corso AI Basics).
 | `lab/novita_23_26_4.sql` | Tutti gli esempi con la sintassi della 23.26.4. |
 | `lab/equivalenti_fino_23_26_3.sql` | Gli stessi esempi per le release precedenti. Gira su 23.26.3; le istruzioni che falliscono di proposito sono marcate «ERRORE ATTESO». |
 | `slide-macro-with/` | Sorgenti delle 9 slide «Macro SQL e clausola WITH», nel formato del tipo Slides degli artifact di Claude: `deck.json` e una pagina HTML per slide. |
+| `slide-novita-plsql/` | Sorgenti delle 17 slide «Novità PL/SQL 26ai», nello stesso formato: le novità del linguaggio, le prove sulla 23.26.4 e i package nuovi. |
 | `note-plsql.md` | Le novità PL/SQL della serie 26ai fino alla 23.26.4, con esempi verificati. |
-| `verifiche/` | Gli script usati per le verifiche e le istruzioni per rieseguirli. |
+| `verifiche/` | Gli script usati per le verifiche su 23.26.3 e su 23.26.4 e le istruzioni per rieseguirli. |
 
 ## Versioni pubblicate
 
 Link privati, visibili solo al proprietario finché non vengono condivisi:
 
 - pagina: <https://claude.ai/artifact/MzJEajgpX7r8ZttQt38miF>
-- slide: <https://claude.ai/artifact/7QKgPK1f4RbsVmE7c1g3gh>, scaricabili in PowerPoint o PDF
+- slide «Macro SQL e clausola WITH»: <https://claude.ai/artifact/7QKgPK1f4RbsVmE7c1g3gh>, scaricabili in PowerPoint
+  o PDF
+- slide «Novità PL/SQL 26ai»: <https://claude.ai/artifact/L363yrxqt3bjvugEe8eHF7>
 
 ## Come è stato verificato
 
-La 23.26.4 non era disponibile. Le prove sono state fatte su Oracle AI Database 26ai Free 23.26.3.0.0 (immagine
-`gvenzl/oracle-free:23.26.3-slim-faststart`) con lo schema HR ufficiale, lo stesso delle slide: 107 dipendenti assunti
-tra il 2011 e il 2018.
+A fine ottobre 2026 la 23.26.4 non era disponibile. Le prove sono state fatte su Oracle AI Database 26ai Free
+23.26.3.0.0 (immagine `gvenzl/oracle-free:23.26.3-slim-faststart`) con lo schema HR ufficiale, lo stesso delle slide:
+107 dipendenti assunti tra il 2011 e il 2018.
 
 - Il comportamento della 23.26.3, con errori e soluzioni tradizionali, è stato eseguito.
 - I risultati delle slide di Oracle sono stati ricostruiti con SQL classico e coincidono tutti, comprese le finestre di
   `TUMBLE`, `HOP`, `CUMULATE` e `SESSIONS` e i cinque UUID v5, identici a quelli di Python
   `uuid.uuid5(uuid.NAMESPACE_URL, …)`.
 - Gli output delle funzioni nuove che non compaiono nelle slide sono calcolati con query equivalenti e indicati come
-  attesi.
+  attesi; quelli di `BAR_CHART` sono stati poi eseguiti sulla 23.26.4.
+
+Il 16 dicembre 2026 i punti rimasti aperti sono stati verificati su Free 23.26.4.0.0 (immagine
+`gvenzl/oracle-free:23.26.4-slim-faststart`) con gli script di `verifiche/sulla_23_26_4/`, e i dizionari delle due
+release sono stati confrontati per trovare i package e le viste nuove.
 
 ## Risultati principali
 
@@ -49,24 +56,37 @@ tra il 2011 e il 2018.
   chiave primaria, fino a 2 righe/ms i blocchi restano pieni al 100%; da 5 righe/ms scendono al 51%, peggio della v4
   (69%). Con `INSERT /*+ APPEND */` tornano al 100%.
 - **`CREATE MACRO`**: con la forma PL/SQL un errore di sintassi emerge solo all'uso (ORA-64626), e un parametro con il
-  nome di una colonna dà risultati sbagliati (106 righe invece di 45).
+  nome di una colonna dà risultati sbagliati (106 righe invece di 45). Con `CREATE MACRO` il corpo è controllato al
+  `CREATE`, ma lo stesso parametro nasconde la colonna e le righe diventano 107: vanno qualificati i nomi.
+- **`BAR_CHART`**: con un simbolo la lunghezza è arrotondata all'intero; con i blocchi Unicode va all'ottavo più
+  vicino, ma un resto sotto 0,95 ottavi non si disegna. La stringa è sempre lunga quanto la larghezza, con spazi in
+  coda.
 - **Macro e `WITH`**: fino alla 23.26.3 era vietata solo la chiamata della macro dentro una CTE (ORA-64630). Macro
   nella query principale, CTE passate come tabella e inline view funzionavano già.
 - **Finestre temporali**: partono da istanti fissi e la fine è esclusa. `HOP` conta ogni riga in più finestre: nella
   slide la somma dei conteggi è 428 = 4 × 107.
 - **PL/SQL**: la 23.26.4 non cambia il linguaggio. Le novità della serie sono `RESETTABLE` (23.26.0), `WAIT`/`NOWAIT`
-  nelle DML (23.26.2) e le funzionalità 23ai descritte in `note-plsql.md`.
+  nelle DML (23.26.2) e le funzionalità 23ai descritte in `note-plsql.md`. La 23.26.4 aggiunge i package
+  `DBMS_AI_AGENT`, `DBMS_AI_GRAPHRAG`, `UTL_TO_ANNOTATE_DATA` e `DBMS_ADDM_UTIL`.
 
-## Da verificare sulla 23.26.4
+## Verificato sulla 23.26.4
 
-1. `DEFAULT uuid(7)`: su 23.26.3 la clausola `DEFAULT` accetta `uuid()` ma rifiuta `uuid(4)` (ORA-00907).
-2. `PARTITION BY` dentro `SESSIONS`, per avere sessioni separate per utente o negozio.
-3. `DROP MACRO`: usato negli script di pulizia, ma non documentato nelle fonti consultate.
-4. Una macro con la `WITH` nel corpo e il parametro usato dentro la `WITH` (ORA-00904 su 23.26.3).
-5. Le macro definite con `WITH FUNCTION` e usate dentro una CTE (ORA-64630 su 23.26.3).
-6. `UUID` e `RAW_TO_UUID` chiamati direttamente da PL/SQL (PLS-00201 su 23.26.3).
-7. La misura sugli indici con il vero `UUID(7)` al posto dell'emulazione (`verifiche/uuid_indice/`).
-8. Il disegno esatto delle frazioni di `BAR_CHART`, per esempio 17.000 su 24.000 con larghezza 10.
+1. `DEFAULT uuid(7)`: ancora ORA-00907; `DEFAULT uuid()` funziona.
+2. `PARTITION BY` dentro `SESSIONS`: funziona, con sessioni separate per negozio.
+3. `DROP MACRO` e `DROP MACRO IF EXISTS`: funzionano; il `DROP` di una macro che non esiste dà ORA-04043.
+4. Una macro con la `WITH` nel corpo e il parametro usato dentro la `WITH`: con `CREATE MACRO` funziona (45 righe),
+   con una funzione `SQL_MACRO` resta ORA-00904.
+5. Le macro definite con `WITH FUNCTION` e usate dentro una CTE: funzionano.
+6. `UUID` e `RAW_TO_UUID` chiamati direttamente da PL/SQL: ancora PLS-00201; si passa da una `SELECT … INTO`.
+7. Il disegno di `BAR_CHART`: 17.000 su 24.000 con larghezza 10 dà sette blocchi pieni. La regola completa, verificata
+   su oltre 400.000 combinazioni, è nella pagina e in `verifiche/sulla_23_26_4/05_bar_chart_e_sessions.sql`.
+8. `FETCH FIRST … FOR UPDATE SKIP LOCKED`: due worker in parallelo si dividono la coda (lavori 1–5 e 6–10); `OFFSET`,
+   `PERCENT` e `WITH TIES` danno ORA-01786.
+
+## Ancora da verificare
+
+1. La misura sugli indici con il vero `UUID(7)` al posto dell'emulazione (`verifiche/uuid_indice/`).
+2. `DBMS_AI_AGENT` e `DBMS_AI_GRAPHRAG` in esecuzione: servono un modello di embedding e un LLM configurati.
 
 ## Rigenerare la pagina
 
@@ -87,3 +107,4 @@ python3 build.py --artifact   # stessa pagina senza <html>/<head>/<body>, per ri
 - [Apache Flink – Windowing table-valued functions](https://nightlies.apache.org/flink/flink-docs-stable/docs/sql/reference/queries/window-tvf/)
 - [RFC 9562 – Universally Unique IDentifiers](https://www.rfc-editor.org/rfc/rfc9562)
 - Le fonti PL/SQL sono elencate in `note-plsql.md`.
+- Il confronto dei dizionari di Free 23.26.3 e 23.26.4 si rifà con `verifiche/sulla_23_26_4/confronta_dizionari.sh`.

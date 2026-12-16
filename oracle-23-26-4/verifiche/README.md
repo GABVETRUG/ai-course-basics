@@ -1,8 +1,8 @@
 # Verifiche
 
-Gli script usati per verificare il materiale di questa cartella. Girano su Oracle AI Database 26ai Free **23.26.3**,
-la release precedente alla 23.26.4, con lo schema HR ufficiale. Sulla 23.26.4 servono per rifare le prove con le
-funzioni nuove e chiudere i punti aperti elencati nel README principale.
+Gli script usati per verificare il materiale di questa cartella, con lo schema HR ufficiale. Quelli nella cartella
+principale e nelle sottocartelle tematiche girano su Oracle AI Database 26ai Free **23.26.3**, la release precedente
+alla 23.26.4; quelli di `sulla_23_26_4/` girano su Free **23.26.4** e chiudono i punti aperti del README principale.
 
 ## Preparare il database
 
@@ -18,7 +18,8 @@ funzioni nuove e chiudere i punti aperti elencati nel README principale.
    - Se Docker Hub risponde 429 (troppe richieste), la stessa immagine è su `mirror.gcr.io/gvenzl/oracle-free`.
    - Se all'avvio il log mostra `ORA-00600 [ksipc: no private ips avail for use]`, il container non ha una rete
      utilizzabile: usa `--network host` al posto di `-p 1521:1521`.
-   - Per la 23.26.4 usa il tag corrispondente quando sarà pubblicato (a fine ottobre 2026 l'ultimo era 23.26.3).
+   - Per la 23.26.4 usa il tag `23.26.4-slim-faststart`. Con `--network host` due container Oracle Free non partono
+     insieme, perché il listener usa la stessa porta: avviane uno alla volta.
 
 2. Installa lo schema HR con gli script ufficiali di
    [oracle-samples/db-sample-schemas](https://github.com/oracle-samples/db-sample-schemas), cartella
@@ -77,3 +78,32 @@ container si cambia con `CONTAINER` (predefinito `ora`).
 
 Alla prima esecuzione alcuni script segnalano ORA-00942 sui `DROP` iniziali: è normale, gli oggetti non esistono
 ancora.
+
+## Sulla 23.26.4
+
+Script eseguiti il 16 dicembre 2026 su Free 23.26.4.0.0. Gli errori ORA- e PLS- citati nella colonna dei risultati
+sono voluti: gli script li provocano per mostrare cosa non è ancora ammesso. Ogni script toglie gli oggetti che crea.
+
+| Script | Come si lancia | Risultato su 23.26.4 |
+| --- | --- | --- |
+| `sulla_23_26_4/01_uuid.sql` | `esegui.sh` | `UUID` e `RAW_TO_UUID` chiamati da PL/SQL: ancora PLS-00201; dentro una `SELECT … INTO` funzionano. `IS_UUID`, `RAW_TO_UUID` e `UUID_TO_RAW` accettano v5 e v7. `DEFAULT uuid()` funziona, `DEFAULT uuid(7)` dà ORA-00907. Nello stesso millisecondo la parte casuale della v7 non cresce. |
+| `sulla_23_26_4/02_create_macro.sql` | `esegui.sh` | Le macro delle slide; tipo `UNDEFINED` in `USER_OBJECTS`, corpo in `USER_MACROS`, parametri in `USER_MACRO_PARAMETERS`; macro nella `WITH`; errori nel corpo già al `CREATE` (ORA-00936, ORA-00904). Parametro usato dentro una `WITH` del corpo: 45 con `CREATE MACRO`, ORA-00904 con `SQL_MACRO`. Parametro con il nome di una colonna: 107 righe con `CREATE MACRO`, 106 con `SQL_MACRO`, 45 con i nomi qualificati. `DROP MACRO [IF EXISTS]`; PLS-00905 assegnando una macro scalare in PL/SQL. |
+| `sulla_23_26_4/03_for_update_*` | `esegui_due_sessioni.sh sulla_23_26_4/03_for_update_sessione1.sql sulla_23_26_4/03_for_update_sessione2.sql` | Con 100 e 101 bloccati dalla sessione 1, `FETCH FIRST 3 … SKIP LOCKED` restituisce 102, 103 e 104 e blocca solo quelle; `NOWAIT` e `WAIT 2` danno ORA-00054; `PARTITION BY` funziona con `FOR UPDATE` e dà ORA-01786 con `SKIP LOCKED`; `OFFSET`, `PERCENT` e `WITH TIES` danno ORA-01786; `WHERE CURRENT OF` funziona. |
+| `sulla_23_26_4/04_*` | `esegui.sh sulla_23_26_4/04_coda_prepara.sql`, poi `esegui_due_sessioni.sh sulla_23_26_4/04_worker_a.sql sulla_23_26_4/04_worker_b.sql 1`, poi `esegui.sh sulla_23_26_4/04_coda_risultato.sql` | Due worker sulla stessa coda di 20 lavori: A prende i lavori 1–5, B i lavori 6–10. |
+| `sulla_23_26_4/05_bar_chart_e_sessions.sql` | `esegui.sh` | `BAR_CHART`: l'esempio della slide è identico; la barra è completata da spazi fino alla larghezza; il primo ottavo compare a 0,95 ottavi, i successivi a k − 0,5; l'emulazione con `RPAD` e `UNISTR` dà le stesse stringhe in 430.440 combinazioni; un simbolo di due caratteri dà ORA-60708; gli esempi della pagina. `SESSIONS` con `PARTITION BY`: due sessioni per ciascun negozio. |
+| `sulla_23_26_4/06_annotazioni_e_agenti.sql` | `esegui.sh` | `UTL_TO_ANNOTATE_DATA` su una tabella e su una procedura; `ALTER PROCEDURE … ANNOTATIONS` dà ORA-00922; `REPLACE` e `REMOVE`, poi ORA-20001 leggendo l'annotazione tolta; annotazioni visibili in `USER_ANNOTATIONS_USAGE`. `DBMS_AI_AGENT.CREATE_AGENT` con `'{}'`: ORA-50700. I sottoprogrammi dei package nuovi. |
+
+Il confronto dei dizionari usa `sulla_23_26_4/confronta_dizionari.sh` e `07_dizionario_estrai.sql`, eseguito come
+SYSDBA dentro il container, senza password. Si estraggono gli elenchi da un container alla volta, poi si confrontano:
+
+```bash
+sulla_23_26_4/confronta_dizionari.sh estrai <container_23_26_3> dizionari/23.26.3
+sulla_23_26_4/confronta_dizionari.sh estrai <container_23_26_4> dizionari/23.26.4
+sulla_23_26_4/confronta_dizionari.sh confronta dizionari/23.26.3 dizionari/23.26.4
+```
+
+Tra le due immagini slim risultano 4 package nuovi (`DBMS_ADDM_UTIL`, `DBMS_AI_AGENT`, `DBMS_AI_GRAPHRAG`,
+`UTL_TO_ANNOTATE_DATA`) e uno tolto (`DBMS_TG_DBG`), 157 sottoprogrammi nuovi, 47 viste nuove, 19 parole chiave nuove e
+nessun parametro di inizializzazione nuovo. Le funzioni interne `OPTBARCHART` e `OPTPTFTUMBLE`, `OPTPTFHOP`,
+`OPTPTFCUMULATE` e `OPTPTFSESSIONS` della 23.26.3 spariscono, sostituite da `BAR_CHART`, `TUMBLE`, `HOP`, `CUMULATE` e
+`SESSIONS`.
