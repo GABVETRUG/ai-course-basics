@@ -38,12 +38,13 @@ A fine ottobre 2026 la 23.26.4 non era disponibile. Le prove sono state fatte su
 - I risultati delle slide di Oracle sono stati ricostruiti con SQL classico e coincidono tutti, comprese le finestre di
   `TUMBLE`, `HOP`, `CUMULATE` e `SESSIONS` e i cinque UUID v5, identici a quelli di Python
   `uuid.uuid5(uuid.NAMESPACE_URL, …)`.
-- Gli output delle funzioni nuove che non compaiono nelle slide sono calcolati con query equivalenti e indicati come
-  attesi; quelli di `BAR_CHART` sono stati poi eseguiti sulla 23.26.4.
+- Gli output delle funzioni nuove che non compaiono nelle slide erano calcolati con query equivalenti.
 
-Il 16 dicembre 2026 i punti rimasti aperti sono stati verificati su Free 23.26.4.0.0 (immagine
+A dicembre 2026 i punti rimasti aperti sono stati verificati su Free 23.26.4.0.0 (immagine
 `gvenzl/oracle-free:23.26.4-slim-faststart`) con gli script di `verifiche/sulla_23_26_4/`, e i dizionari delle due
-release sono stati confrontati per trovare i package e le viste nuove.
+release sono stati confrontati per trovare i package e le viste nuove. Anche gli esempi della pagina sono stati
+rieseguiti sulla 23.26.4: gli output calcolati prima con query equivalenti coincidono tutti, e nella pagina sono
+marcati «eseguito 23.26.4».
 
 ## Risultati principali
 

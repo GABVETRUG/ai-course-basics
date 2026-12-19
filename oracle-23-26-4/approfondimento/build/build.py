@@ -179,7 +179,7 @@ JOIN_OUT = tbl([("DEPARTMENT_ID", 13, "r"), ("EMPLOYEE_ID", 11, "r"), ("FIRST_NA
 
 LOCK_SLIDE = """EMPLOYEE_ID
 -----------
-        101 -- ID bypassed
+        101
         102
         103"""
 
@@ -372,8 +372,8 @@ from   hr.regions r;""", "old"),
 from   hr.regions;""", "new")
         + out(REGIONS_SLIDE, "slide"))
     + p("L'asterisco viene espanso nel punto in cui lo scrivi: prima le espressioni alla sua sinistra, poi le colonne "
-        "della tabella nel loro ordine, poi quelle a destra. Secondo la documentazione può stare ovunque nella lista, "
-        "anche più di una volta, e continua a escludere pseudocolonne e colonne <code>INVISIBLE</code>.")
+        "della tabella nel loro ordine, poi quelle a destra. Può stare ovunque nella lista, anche più di una volta, e "
+        "continua a escludere pseudocolonne e colonne <code>INVISIBLE</code> (verificato sulla 23.26.4).")
     + p('<span class="aside">Nello schema HR pubblicato oggi su GitHub le regioni sono cinque, con ID da 10 a 50: '
         "la slide usa una versione precedente della tabella.</span>")
     + h3("Esempi")
@@ -386,7 +386,7 @@ from   hr.employees
 where  department_id in (20, 30)
 qualify rn <= 2
 order  by department_id, rn;""", "new")
-    + out(TOP2, "run", "Risultato (con e.* su 23.26.3)")
+    + out(TOP2, "run4")
     + '<h4>Una pagina di risultati con il totale</h4>'
     + p("Le funzioni analitiche vengono calcolate prima di <code>FETCH FIRST</code>: ogni riga della pagina riporta "
         "il numero totale di righe (19 job), senza una seconda query per contarle.")
@@ -394,7 +394,7 @@ order  by department_id, rn;""", "new")
 from   hr.jobs
 order  by job_id
 fetch  first 3 rows only;""", "new")
-    + out(JOBS3, "run", "Risultato (con j.* su 23.26.3)")
+    + out(JOBS3, "run4")
     + '<h4>Copia o archivio con una colonna in più</h4>'
     + p("Le colonne di <code>*</code> arrivano nell'ordine della tabella: la colonna aggiunta va in coda, nella stessa "
         "posizione che ha nella tabella di destinazione.")
@@ -428,10 +428,11 @@ select ora_rowscn, rowid, ⟦*⟧ from clienti;""", "new")
 from   hr.employees e
 join   hr.departments d using (department_id)
 where  employee_id = 101;""", "new")
-    + out(JOIN_OUT, "exp")
+    + out(JOIN_OUT, "run4")
     + warn([
         "<strong>Nomi duplicati.</strong> Una query di primo livello li accetta. Una subquery che usa la colonna "
-        "duplicata fallisce con ORA-00918, una <code>CREATE TABLE … AS SELECT</code> o una vista con ORA-00957.",
+        "duplicata fallisce con ORA-00918, una <code>CREATE TABLE … AS SELECT</code> o una vista con ORA-00957. Sulla "
+        "23.26.4 vale lo stesso con <code>select *, salary * 12 salary</code>.",
         "<strong>Codice di produzione.</strong> Con <code>*</code> l'elenco delle colonne dipende dalla tabella: se la "
         "tabella cambia, cambia il risultato. Ottimo per query esplorative, debug e script; nelle viste e nel codice "
         "applicativo conviene elencare le colonne.",
@@ -465,7 +466,7 @@ from   hr.employees
 order  by employee_id
 ⟦fetch  first 3 rows only⟧
 ⟦for    update skip locked⟧;""", "new", "Sessione 2")
-        + out(LOCK_SLIDE, "slide"),
+        + out(LOCK_SLIDE, "run4", "Risultato (identico alla slide)"),
         "Sessione 1", "Sessione 2")
     + h3("Prima della 23.26.4")
     + p("La combinazione era vietata. <code>FETCH FIRST</code> viene riscritto come vista interna (lo mostra "
@@ -563,8 +564,8 @@ begin
   commit;
 end;
 /""", "new", "Worker")
-    + p("Due worker avviati insieme dovrebbero ricevere lotti diversi (1–5 e 6–10): è il comportamento descritto "
-        "dalla documentazione, non l'ho potuto eseguire senza la 23.26.4.")
+    + p("Due worker avviati insieme ricevono lotti diversi. Verificato sulla 23.26.4 con una coda di 20 lavori: il "
+        "primo worker ha preso i lavori 1–5 e, mentre li teneva bloccati, il secondo ha preso i lavori 6–10.")
     + h3("Le quattro varianti di FOR UPDATE")
     + '<div class="tbl"><table><thead><tr><th>Clausola</th><th>Se una riga è bloccata da un altro</th></tr></thead><tbody>'
       "<tr><td><code>for update</code></td><td>Aspetta che si liberi. Ordine rispettato, nessun salto.</td></tr>"
@@ -579,8 +580,9 @@ end;
         "<strong>Indice.</strong> Serve un indice che porti subito alle righe da prelevare (qui "
         "<code>stato, creato_il</code>); senza, ogni worker legge tutta la tabella.",
         "<strong>Transazioni brevi.</strong> I lock restano fino a <code>COMMIT</code> o <code>ROLLBACK</code>.",
-        "<strong>Row limiting partizionato.</strong> La documentazione garantisce che le righe bloccate non contano "
-        "nel limite per il row limiting non partizionato, cioè <code>FETCH FIRST</code> senza <code>PARTITION BY</code>.",
+        "<strong>Cosa non si combina.</strong> <code>OFFSET</code>, <code>PERCENT</code> e <code>WITH TIES</code> "
+        "danno ORA-01786 con qualsiasi <code>FOR UPDATE</code>; <code>FETCH FIRST … PARTITION BY</code> funziona con "
+        "<code>FOR UPDATE</code> ma non con <code>SKIP LOCKED</code> (ORA-01786). Verificato sulla 23.26.4.",
     ])
 ))
 
@@ -625,7 +627,7 @@ select uuid_to_raw('7a6fab4a-ad8d-580d-b94d-c96326ecafd3');
 ORA-62432: 7a6fab4a-ad8d-580d-b94d-c96326ecafd3 is not a valid UUID value.""", "Su 23.26.3")
     + p("Su 23.26.3 anche le funzioni di supporto (<code>IS_UUID</code>, <code>UUID_TO_RAW</code>, "
         "<code>RAW_TO_UUID</code>) accettano solo la versione 4: un UUID v5 o v7 generato da un'applicazione viene "
-        "rifiutato. Nella 23.26.4 <code>IS_UUID</code> riconosce le versioni 4, 5 e 7.")
+        "rifiutato. Sulla 23.26.4 tutte e tre accettano anche le versioni 5 e 7 (verificato).")
     + h3("Come funziona la v5, in SQL")
     + p("La v5 è l'hash SHA-1 del namespace seguito dal nome, troncato a 128 bit, con versione e variante "
         "sovrascritte. Questa query ricostruisce i valori della slide senza <code>UUID(5, …)</code>: utile per capire "
@@ -650,8 +652,10 @@ select regexp_replace(lower(rawtohex(id)),
          + numtodsinterval(to_number(substr(rawtohex(id), 1, 12), 'XXXXXXXXXXXX') / 1000, 'SECOND') creato_utc
 from   u;""", "any")
     + out(V7_DECODE, "run")
-    + p("Con la 23.26.4 basta sostituire il letterale con <code>uuid(7)</code>. Il <code>REGEXP_REPLACE</code> "
-        "formatta qualsiasi valore a 32 cifre, anche quando <code>RAW_TO_UUID</code> non riconosce la versione.")
+    + p("Con la 23.26.4 basta sostituire il letterale con <code>uuid(7)</code>, e al posto del "
+        "<code>REGEXP_REPLACE</code> si può usare <code>RAW_TO_UUID</code>, che ora riconosce la v7 e dà lo stesso "
+        "testo. Il <code>REGEXP_REPLACE</code> resta utile sulle release precedenti, dove <code>RAW_TO_UUID</code> "
+        "rifiuta v5 e v7.")
     + '<h4>Chiave primaria ordinata nel tempo</h4>'
     + code("""create table ordini (
   id       raw(16) primary key,
@@ -663,10 +667,10 @@ insert into ordini (id, cliente, importo) values (⟦uuid ( 7 )⟧, 'ACME', 120)
 
 -- ORDER BY id restituisce l'ordine di inserimento, al millisecondo
 select raw_to_uuid(id) id, cliente, importo from ordini order by id;""", "new")
-    + p('<span class="aside">Su 23.26.3 la clausola <code>DEFAULT</code> accetta <code>uuid()</code> ma rifiuta '
-        "<code>uuid(4)</code> con ORA-00907, anche se <code>select uuid(4)</code> funziona. Prima di scrivere "
-        "<code>default uuid(7)</code> verifica che la tua release lo accetti; valorizzare l'ID nell'INSERT funziona "
-        "comunque.</span>")
+    + p('<span class="aside">Su 23.26.3, e ancora sulla 23.26.4, la clausola <code>DEFAULT</code> accetta '
+        "<code>uuid()</code> ma rifiuta <code>uuid(4)</code> e <code>uuid(7)</code> con ORA-00907, anche se "
+        "<code>select uuid(7)</code> funziona. Per ora l'ID v7 si valorizza nell'<code>INSERT</code>, come "
+        "qui sopra.</span>")
     + '<h4>Chiave stabile per caricamenti ripetibili</h4>'
     + p("La v5 dà sempre lo stesso UUID per lo stesso nome. Ricaricando lo stesso file la chiave non cambia: niente "
         "duplicati e niente tabella di corrispondenza. Un'applicazione che usa <code>uuid5(NAMESPACE_URL, …)</code> "
@@ -707,9 +711,9 @@ when not matched then
         "<code>'test.com/1'</code> danno UUID diversi, e con caratteri non ASCII conta la codifica dei byte.",
         "<strong>Conserva gli UUID come RAW(16):</strong> 16 byte contro i 36 di <code>VARCHAR2(36)</code>, "
         "confronti più veloci e indici più piccoli. Il formato con i trattini serve solo in visualizzazione.",
-        "<strong>PL/SQL.</strong> Su 23.26.3 <code>UUID</code> e <code>RAW_TO_UUID</code> non si possono chiamare "
-        "come funzioni PL/SQL (PLS-00201): si usano dentro un'istruzione SQL, per esempio "
-        "<code>select raw_to_uuid(uuid()) into l_id;</code>.",
+        "<strong>PL/SQL.</strong> Su 23.26.3, e ancora sulla 23.26.4, <code>UUID</code> e <code>RAW_TO_UUID</code> "
+        "non si possono chiamare come funzioni PL/SQL (PLS-00201): si usano dentro un'istruzione SQL, per esempio "
+        "<code>select raw_to_uuid(uuid(7)) into l_id;</code>.",
     ])
 ))
 
@@ -853,11 +857,12 @@ end;
   select * from table_name fetch first 3 rows only;""", "new"))
     + code("""select * from get_3_rows ( hr.departments )
 left join dept_totals ( date '2015-01-01' ) using ( department_id );""", "any", "Uso (identico nelle due forme)")
-    + out(MACRO_SLIDE, "slide")
+    + out(MACRO_SLIDE, "run4", "Risultato (identico alla slide)")
     + p("<code>dept_totals</code> è una vista con un parametro: conta, per reparto, gli assunti dopo una data. "
         "<code>get_3_rows</code> è polimorfica: accetta una tabella qualsiasi tramite il tipo <code>TABLE</code>, che "
-        "prende il posto di <code>DBMS_TF.TABLE_T</code>. Si combinano in join come tabelle. Con le macro in forma "
-        "PL/SQL su 23.26.3 la stessa query dà lo stesso risultato.")
+        "prende il posto di <code>DBMS_TF.TABLE_T</code>. Si combinano in join come tabelle. Sulla 23.26.4 la query "
+        "dà esattamente il risultato della slide; su 23.26.3 lo stesso risultato si otteneva con le macro in forma "
+        "PL/SQL.")
     + h3("Macro scalari")
     + code("""/* Scalar macro to format the name */
 ⟦create or replace macro⟧ formatted_name ( given varchar2, family varchar2 ) ⟦is⟧
@@ -870,22 +875,28 @@ family || ', ' || given;
 
 select formatted_name ( first_name, last_name ) from hr.employees
 where  contains_z ( last_name );""", "new")
-    + out(NAMES_OUT, "run", "Risultato (macro in forma PL/SQL, ordinato)")
+    + out(NAMES_OUT, "run4", "Risultato (ordinato)")
     + p("Il corpo di <code>contains_z</code> è una condizione. Tra parentesi diventa un'espressione booleana (il tipo "
         "<code>BOOLEAN</code> di 23ai) e la macro si usa direttamente nella <code>WHERE</code>, come dice il commento "
         "della slide. Nel piano d'esecuzione la macro non c'è più, c'è il suo testo:")
-    + out(PLAN_OUT, "run", "DBMS_XPLAN")
+    + out(PLAN_OUT, "run4", "DBMS_XPLAN")
     + p("Nessuna chiamata di funzione: niente passaggi tra SQL e PL/SQL a ogni riga, e l'ottimizzatore lavora "
         "sull'espressione vera (qui sceglie la scansione dell'indice sui nomi).")
     + h3("Cosa cambia rispetto alla funzione SQL_MACRO")
     + ul([
         "<strong>Niente PL/SQL e niente stringhe.</strong> Spariscono <code>return varchar2</code>, "
         "<code>begin … end</code>, gli apici raddoppiati e <code>q'[…]'</code>; l'editor evidenzia e completa il SQL.",
-        "<strong>Gli errori di sintassi emergono subito.</strong> Il corpo fa parte dell'istruzione, quindi un errore "
-        "fa fallire il <code>CREATE</code>. Con la funzione classica il testo è una stringa: la funzione viene creata "
-        "senza errori e il problema emerge solo quando qualcuno la usa.",
-        "<strong>Macro nella clausola WITH.</strong> Dalla 23.26.4 si possono usare dentro la <code>WITH</code>; "
-        "prima l'errore era ORA-64630 (fonte: blog Oracle sulle viste con parametri).",
+        "<strong>Gli errori emergono subito.</strong> Il corpo fa parte dell'istruzione, quindi un errore fa fallire il "
+        "<code>CREATE</code>: sulla 23.26.4 ORA-00936 per la sintassi, ORA-00904 per una colonna che non esiste, e la "
+        "macro non viene creata. Con la funzione classica il testo è una stringa: la funzione viene creata senza "
+        "errori e il problema emerge solo quando qualcuno la usa.",
+        "<strong>Macro nella clausola WITH.</strong> Dalla 23.26.4 si possono usare dentro la <code>WITH</code>, "
+        "anche quelle definite con <code>WITH FUNCTION … SQL_MACRO</code>; prima l'errore era ORA-64630.",
+        "<strong>Dizionario e DROP.</strong> In <code>USER_OBJECTS</code> le macro hanno tipo <code>UNDEFINED</code>; "
+        "il corpo è in <code>USER_MACROS.DEFINITION</code> e i parametri in <code>USER_MACRO_PARAMETERS</code>. Si "
+        "eliminano con <code>DROP MACRO</code>, anche <code>IF EXISTS</code>.",
+        "<strong>In PL/SQL.</strong> Una macro scalare non si assegna a una variabile (PLS-00905): si usa dentro una "
+        "<code>SELECT … INTO</code>.",
     ])
     + err("""create or replace function macro_rotta return varchar2 sql_macro(table) is
 begin
@@ -908,7 +919,7 @@ ORA-64630: unsupported use of SQL macro: use of SQL macro inside WITH clause is 
   select * from tab fetch first n rows only;
 
 select * from top_n ( hr.jobs, 2 );""", "new")
-    + out(TOPN_OUT, "run", "Risultato (forma PL/SQL)")
+    + out(TOPN_OUT, "run4")
     + '<h4>Regole di business come espressioni</h4>'
     + code("""⟦create or replace macro⟧ stipendio_annuo ( sal number, comm number ) ⟦is⟧
   sal * 12 * ( 1 + nvl ( comm, 0 ) );
@@ -922,19 +933,22 @@ from   hr.employees
 where  tra ( hire_date, date '2018-01-01', date '2019-01-01' )
 order  by annuo desc
 fetch  first 5 rows only;""", "new")
-    + out(ANNUO_OUT, "run", "Risultato (forma PL/SQL)")
+    + out(ANNUO_OUT, "run4")
     + '<h4>Macro dentro la WITH</h4>'
     + code("""with recenti as (
   select * from ⟦dept_totals ( date '2017-01-01' )⟧
 )
 select * from recenti
 order  by emp# desc, department_id;""", "new")
-    + out(WITH_OUT, "exp")
+    + out(WITH_OUT, "run4")
     + warn([
-        "<strong>Non dare ai parametri il nome di una colonna.</strong> Con la forma PL/SQL (verificato su 23.26.3) una "
-        "macro con parametro <code>department_id</code> e filtro <code>where department_id = department_id</code> "
-        "restituisce 106 righe invece di 45: il confronto diventa colonna = colonna. Usa nomi distinti, come fa la "
-        "slide (<code>hired_after</code>, <code>given</code>, <code>family</code>).",
+        "<strong>Non dare ai parametri il nome di una colonna.</strong> In una macro con parametro "
+        "<code>department_id</code> e filtro <code>where department_id = department_id</code>, chiamata con 50, "
+        "<code>CREATE MACRO</code> fa vincere il parametro: il filtro diventa 50 = 50 e la query conta tutti i 107 "
+        "dipendenti. La funzione <code>SQL_MACRO</code> fa il contrario, colonna = colonna, e ne conta 106. Il "
+        "risultato giusto, 45, arriva con nomi distinti, come fa la slide (<code>hired_after</code>, "
+        "<code>given</code>, <code>family</code>), oppure qualificando: "
+        "<code>e.department_id = by_dept.department_id</code>. Verificato sulla 23.26.4.",
         "<strong>FETCH FIRST senza ORDER BY.</strong> <code>get_3_rows</code> restituisce tre righe qualsiasi: nella "
         "slide escono i reparti 30, 20 e 10. Internamente diventa <code>WHERE ROWNUM &lt;= 3</code>. Se l'ordine conta, "
         "mettilo nella macro.",
@@ -969,7 +983,7 @@ from   ⟦tumble (
   columns ( hire_date ), -- on this column
   interval '2' year   -- into 2 year windows
 )⟧
-group  by all order by window_start;""", "new") + out(TUMBLE_SLIDE, "slide"),
+group  by all order by window_start;""", "new") + out(TUMBLE_SLIDE, "run4", "Risultato (identico alla slide)"),
         code("""select window_start, count (*)
 from   ⟦hop (
   hr.employees,       -- group these rows
@@ -977,7 +991,7 @@ from   ⟦hop (
   interval '6' month, -- starting every 6 months
   interval '2' year   -- into 2 year windows
 )⟧
-group  by all order by window_start;""", "new") + out(HOP_SLIDE, "slide"),
+group  by all order by window_start;""", "new") + out(HOP_SLIDE, "run4", "Risultato (identico alla slide)"),
         "TUMBLE", "HOP")
     + ul([
         "<strong>TUMBLE:</strong> finestre di due anni allineate agli anni pari (2010, 2012…), indipendentemente dal "
@@ -994,14 +1008,14 @@ from   ⟦cumulate (
   interval '2' year,  -- adding 2 years
   interval '10' year  -- up to 10 years
 )⟧
-group  by all order by window_start, window_end;""", "new") + out(CUM_SLIDE, "slide"),
+group  by all order by window_start, window_end;""", "new") + out(CUM_SLIDE, "run4", "Risultato (identico alla slide)"),
         code("""select window_start, window_end, count (*)
 from   ⟦sessions (
   hr.employees,       -- group these rows
   columns ( hire_date ), -- on this column
   interval '2' year   -- where row is within 2 years of previous
 )⟧
-group  by all order by window_start;""", "new") + out(SES_SLIDE, "slide"),
+group  by all order by window_start;""", "new") + out(SES_SLIDE, "run4", "Risultato (identico alla slide)"),
         "CUMULATE", "SESSIONS")
     + ul([
         "<strong>CUMULATE:</strong> tutte le finestre partono il 1° gennaio 2010 (allineamento ai 10 anni) e si "
@@ -1029,42 +1043,47 @@ insert into vendite (ts, negozio, importo) values
   (timestamp '2026-10-26 11:30:00', 'Milano',  75),
   (timestamp '2026-10-26 12:45:00', 'Roma',   300);
 commit;""", "any", "Dati di esempio")
-    + p("Gli output qui sotto sono calcolati su 23.26.3 applicando a questa tabella le query equivalenti mostrate più "
-        "avanti, le stesse che riproducono esattamente i risultati delle slide.")
+    + p("Gli output qui sotto sono stati eseguiti sulla 23.26.4 e coincidono con quelli calcolati su 23.26.3 con le "
+        "query equivalenti mostrate più avanti, le stesse che riproducono esattamente i risultati delle slide.")
     + '<h4>TUMBLE: ordini per ora, anche per negozio</h4>'
     + code("""select window_start, window_end, count(*) ordini, sum(importo) totale
 from   ⟦tumble ( vendite, columns ( ts ), interval '1' hour )⟧
 group  by all
 order  by window_start;""", "new")
-    + out(V_TUMBLE, "exp")
+    + out(V_TUMBLE, "run4")
     + code("""select window_start, negozio, count(*) ordini, sum(importo) totale
 from   ⟦tumble ( vendite, columns ( ts ), interval '1' hour )⟧
 group  by all
 order  by window_start, negozio;""", "new")
-    + out(V_TUMBLE_NEG, "exp")
+    + out(V_TUMBLE_NEG, "run4")
     + '<h4>HOP: finestre di due ore, una ogni ora</h4>'
     + code("""select window_start, window_end, count(*) ordini, sum(importo) totale
 from   ⟦hop ( vendite, columns ( ts ), interval '1' hour, interval '2' hour )⟧
 group  by all
 order  by window_start;""", "new")
-    + out(V_HOP, "exp")
+    + out(V_HOP, "run4")
     + '<h4>CUMULATE: progressivo della giornata, ora per ora</h4>'
     + p("È l'esempio citato nel post: il totale della giornata aggiornato ogni ora.")
     + code("""select window_start, window_end, count(*) ordini, sum(importo) progressivo
 from   ⟦cumulate ( vendite, columns ( ts ), interval '1' hour, interval '1' day )⟧
 group  by all
 order  by window_end;""", "new")
-    + out(V_CUM, "exp")
+    + out(V_CUM, "run4")
     + '<h4>SESSIONS: raffiche di ordini separate da almeno 30 minuti</h4>'
     + code("""select window_start, window_end, count(*) ordini, sum(importo) totale
 from   ⟦sessions ( vendite, columns ( ts ), interval '30' minute )⟧
 group  by all
 order  by window_start;""", "new")
-    + out(V_SES, "exp")
-    + p("Per avere sessioni distinte per negozio o per utente serve partizionare. Le slide non lo mostrano: la sintassi "
-        "delle polymorphic table function prevede <code>PARTITION BY</code> sulla tabella e Flink lo prevede per "
-        "<code>SESSION</code>, ma verifica nel manuale della 23.26.4 prima di contarci. Con SQL classico funziona "
-        "comunque:")
+    + out(V_SES, "run4")
+    + p("Per avere sessioni distinte per negozio o per utente si partiziona la tabella con <code>PARTITION BY</code>, "
+        "come nelle altre polymorphic table function. Le slide non lo mostrano, ma sulla 23.26.4 funziona:")
+    + code("""select negozio, window_start, window_end, count(*) ordini, sum(importo) totale
+from   ⟦sessions ( vendite partition by negozio, columns ( ts ), interval '30' minute )⟧
+group  by all
+order  by negozio, window_start;""", "new")
+    + out(V_SES_NEG, "run4")
+    + p("Fino alla 23.26.3 lo stesso risultato si ottiene con SQL classico, numerando le sessioni con "
+        "<code>LAG</code> e una somma progressiva:")
     + code("""with segnate as (
   select v.*,
          case when ts <= lag(ts) over (partition by negozio order by ts) + interval '30' minute
@@ -1079,7 +1098,6 @@ select negozio, min(ts) window_start, max(ts) + interval '30' minute window_end,
 from   numerate
 group  by negozio, sessione
 order  by negozio, window_start;""", "old")
-    + out(V_SES_NEG, "run")
     + h3("Prima della 23.26.4: le query equivalenti")
     + p("Queste query riproducono esattamente i risultati delle slide su 23.26.3 e mostrano cosa fa ogni funzione. "
         "<code>TIME_BUCKET</code>, già presente nelle release precedenti, restituisce l'inizio dell'intervallo a "
@@ -1215,14 +1233,13 @@ completi e gli errori da evitare.</p>
 <p class="method-t">Come sono stati verificati gli esempi</p>
 <p>Ho installato Oracle AI Database 26ai Free 23.26.3, la release precedente, con lo schema HR ufficiale: lo stesso
 delle slide, con 107 dipendenti assunti tra il 2011 e il 2018. Lì ho eseguito i workaround tradizionali, registrato
-gli errori e ricostruito con SQL classico i risultati delle slide, che coincidono. La 23.26.4 non era disponibile:
-gli output delle nuove funzioni che non compaiono nelle slide sono calcolati con query equivalenti. Gli esempi di
-<code>BAR_CHART</code> sono stati poi rieseguiti su Oracle AI Database 26ai Free 23.26.4.</p>
+gli errori e ricostruito con SQL classico i risultati delle slide, che coincidono. A dicembre 2026 ho rieseguito gli
+esempi su Oracle AI Database 26ai Free 23.26.4: gli output calcolati prima con query equivalenti coincidono tutti, e
+quelli delle slide che non dipendono dal database sono identici.</p>
 <ul class="legend">
 <li><span class="chip slide">slide 23.26.4</span> output delle slide di Oracle</li>
 <li><span class="chip run">eseguito 23.26.3</span> eseguito sulla release precedente</li>
 <li><span class="chip run">eseguito 23.26.4</span> eseguito sulla 23.26.4</li>
-<li><span class="chip exp">atteso</span> calcolato con una query equivalente</li>
 <li><mark class="nw lg">evidenziato</mark> sintassi nuova della 23.26.4</li>
 </ul>
 </div>
@@ -1232,9 +1249,8 @@ gli output delle nuove funzioni che non compaiono nelle slide sono calcolati con
 <section class="feat intro"><header class="feat-h"><p class="eyebrow">In sintesi</p><h2>Cosa cambia</h2></header>
 {SUMMARY}</section>
 {"".join(S)}
-<footer class="foot">Prove eseguite il 26 ottobre 2026 su Oracle AI Database 26ai Free 23.26.3.0.0 e, per
-<code>BAR_CHART</code>, il 16 dicembre 2026 su 23.26.4.0.0 (immagini container gvenzl/oracle-free) con lo schema HR
-di oracle-samples/db-sample-schemas.</footer>
+<footer class="foot">Prove eseguite il 26 ottobre 2026 su Oracle AI Database 26ai Free 23.26.3.0.0 e a dicembre 2026
+su 23.26.4.0.0 (immagini container gvenzl/oracle-free) con lo schema HR di oracle-samples/db-sample-schemas.</footer>
 </main>
 <script>
 {JS}

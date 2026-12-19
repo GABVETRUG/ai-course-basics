@@ -81,7 +81,7 @@ ancora.
 
 ## Sulla 23.26.4
 
-Script eseguiti il 16 dicembre 2026 su Free 23.26.4.0.0. Gli errori ORA- e PLS- citati nella colonna dei risultati
+Script eseguiti a dicembre 2026 su Free 23.26.4.0.0. Gli errori ORA- e PLS- citati nella colonna dei risultati
 sono voluti: gli script li provocano per mostrare cosa non è ancora ammesso. Ogni script toglie gli oggetti che crea.
 
 | Script | Come si lancia | Risultato su 23.26.4 |
@@ -92,6 +92,8 @@ sono voluti: gli script li provocano per mostrare cosa non è ancora ammesso. Og
 | `sulla_23_26_4/04_*` | `esegui.sh sulla_23_26_4/04_coda_prepara.sql`, poi `esegui_due_sessioni.sh sulla_23_26_4/04_worker_a.sql sulla_23_26_4/04_worker_b.sql 1`, poi `esegui.sh sulla_23_26_4/04_coda_risultato.sql` | Due worker sulla stessa coda di 20 lavori: A prende i lavori 1–5, B i lavori 6–10. |
 | `sulla_23_26_4/05_bar_chart_e_sessions.sql` | `esegui.sh` | `BAR_CHART`: l'esempio della slide è identico; la barra è completata da spazi fino alla larghezza; il primo ottavo compare a 0,95 ottavi, i successivi a k − 0,5; l'emulazione con `RPAD` e `UNISTR` dà le stesse stringhe in 430.440 combinazioni; un simbolo di due caratteri dà ORA-60708; gli esempi della pagina. `SESSIONS` con `PARTITION BY`: due sessioni per ciascun negozio. |
 | `sulla_23_26_4/06_annotazioni_e_agenti.sql` | `esegui.sh` | `UTL_TO_ANNOTATE_DATA` su una tabella e su una procedura; `ALTER PROCEDURE … ANNOTATIONS` dà ORA-00922; `REPLACE` e `REMOVE`, poi ORA-20001 leggendo l'annotazione tolta; annotazioni visibili in `USER_ANNOTATIONS_USAGE`. `DBMS_AI_AGENT.CREATE_AGENT` con `'{}'`: ORA-50700. I sottoprogrammi dei package nuovi. |
+| `sulla_23_26_4/08_esempi_della_pagina.sql` | `esegui.sh` | Gli esempi della pagina con la sintassi nuova: `SELECT *, espr` (asterisco in mezzo e ripetuto, colonne invisibili, join, ORA-00918 e ORA-00957 con i nomi duplicati), le macro scritte con `CREATE MACRO` (stessi risultati della slide e della forma PL/SQL, stesso piano), le finestre delle slide e delle vendite, `SESSIONS` con `PARTITION BY`. Tutti gli output coincidono con quelli della pagina. |
+| `sulla_23_26_4/09_slide_for_update_sessione2.sql` | `esegui_due_sessioni.sh for_update/sessione1_blocca_100.sql sulla_23_26_4/09_slide_for_update_sessione2.sql` | La query della slide con il dipendente 100 bloccato: 101, 102 e 103, come nella slide. La sessione 1 tiene il lock per 40 secondi. |
 
 Il confronto dei dizionari usa `sulla_23_26_4/confronta_dizionari.sh` e `07_dizionario_estrai.sql`, eseguito come
 SYSDBA dentro il container, senza password. Si estraggono gli elenchi da un container alla volta, poi si confrontano:
