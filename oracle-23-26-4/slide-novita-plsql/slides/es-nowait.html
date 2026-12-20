@@ -1,0 +1,56 @@
+<section id="es-nowait" data-transition="fade" style="background:#F3F5F7;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="position:absolute;left:0;top:0;width:16px;height:1080px;background:#0A6B7A"></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#F3F5F7;background:#0A6B7A;padding:4px 14px;border-radius:8px">23.26.2</p>
+<div style="display:flex;flex-direction:row;gap:10px;align-items:center">
+<x-icon name="Play" style="width:28px;height:28px;color:#0A6B7A"></x-icon>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Esempio completo</p>
+</div>
+</div>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#16212B">Un aumento che riprova finché la riga si libera</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:48px;align-items:flex-start">
+<div style="width:1000px;flex-shrink:0;background:#0F1A22;border-radius:16px;padding:20px 32px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Sessione 2 · un secondo dopo</p>
+</div>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">declare</span><br>&#160;&#160;occupata <span style="color:#7CC3E0">exception</span>; <span style="color:#7CC3E0">pragma exception_init</span>(occupata, <span style="color:#C7A8F2">-54</span>);<br><span style="color:#7CC3E0">begin</span><br>&#160;&#160;<span style="color:#7CC3E0">for</span> i <span style="color:#7CC3E0">in</span> <span style="color:#C7A8F2">1</span> .. <span style="color:#C7A8F2">3</span> <span style="color:#7CC3E0">loop</span><br>&#160;&#160;&#160;&#160;<span style="color:#7CC3E0">begin</span><br>&#160;&#160;&#160;&#160;&#160;&#160;<span style="color:#7CC3E0">update</span> hr.employees <span style="color:#7CC3E0">set</span> salary = salary * <span style="color:#C7A8F2">1.05</span><br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span style="color:#7CC3E0">where</span> department_id = <span style="color:#C7A8F2">100</span> <span style="color:#F2C14E">wait 3</span>;<br>&#160;&#160;&#160;&#160;&#160;&#160;dbms_output.put_line(<span style="color:#7CC3E0">sql</span>%rowcount || <span style="color:#E9C27F">' righe aggiornate'</span>);<br>&#160;&#160;&#160;&#160;&#160;&#160;<span style="color:#7CC3E0">exit</span>;<br>&#160;&#160;&#160;&#160;<span style="color:#7CC3E0">exception when</span> occupata <span style="color:#7CC3E0">then</span><br>&#160;&#160;&#160;&#160;&#160;&#160;dbms_output.put_line(<span style="color:#E9C27F">'tentativo '</span> || i || <span style="color:#E9C27F">': ORA-00054'</span>);<br>&#160;&#160;&#160;&#160;<span style="color:#7CC3E0">end</span>;<br>&#160;&#160;<span style="color:#7CC3E0">end loop</span>;<br><span style="color:#7CC3E0">end</span>;<br>/</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<div style="background:#FBFCFD;border:1px solid #D3DAE1;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Cronologia, in secondi</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="font-size:24px;line-height:1.3;color:#16212B">Sessione 1 blocca il 110 per 6 s</p>
+<div style="width:480px;height:20px;background:#8DA0AD;border-radius:6px"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="font-size:24px;line-height:1.3;font-weight:600;color:#A1262C">Tentativo 1: ORA-00054 dopo 3,01 s</p>
+<div style="width:240px;height:20px;margin-left:80px;background:#A1262C;border-radius:6px"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="font-size:24px;line-height:1.3;font-weight:600;color:#1C6A40">Tentativo 2: 6 righe dopo 1,98 s</p>
+<div style="width:160px;height:20px;margin-left:320px;background:#1C6A40;border-radius:6px"></div>
+</div>
+<div style="display:flex;flex-direction:row;padding-top:6px;border-top:2px solid #BFD0D8">
+<p style="width:80px;flex-shrink:0;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#566573">0</p>
+<p style="width:80px;flex-shrink:0;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#566573">1</p>
+<p style="width:80px;flex-shrink:0;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#566573">2</p>
+<p style="width:80px;flex-shrink:0;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#566573">3</p>
+<p style="width:80px;flex-shrink:0;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#566573">4</p>
+<p style="width:80px;flex-shrink:0;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#566573">5</p>
+<p style="width:80px;flex-shrink:0;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#566573">6 s</p>
+</div>
+</div>
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Output della sessione 2</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B;white-space:nowrap"><span style="color:#A1262C;font-weight:700">tentativo 1: ORA-00054</span><br><span style="color:#1C6A40;font-weight:700">6 righe aggiornate</span><br><span style="color:#566573">Elapsed: 00:00:04.99</span></p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:48px">
+<p style="font-size:24px;color:#566573">Eseguito su Free 23.26.4 · script: oracle-23-26-4/esempi/02_wait_*.sql</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#8DA0AD;white-space:nowrap">02 · 23.26.0 e 23.26.2</p>
+</div>
+<aside>Lo scenario completo di WAIT nelle DML, con due sessioni. La sessione 1 aggiorna il dipendente 110, reparto 100, senza chiudere la transazione e dopo 6 secondi fa rollback. La sessione 2 parte un secondo dopo e prova ad aumentare del 5% gli stipendi di tutto il reparto con WAIT 3, al massimo tre volte. Primo tentativo: dopo 3,01 secondi arriva ORA-00054, intercettata con l’eccezione associata al codice -54, e l’istruzione viene annullata per intero, anche sulle righe libere. Secondo tentativo: la UPDATE aspetta il rollback della sessione 1 e aggiorna le 6 righe dopo 1,98 secondi. Il totale misurato con set timing on è 4,99 secondi; i tempi dei singoli tentativi vengono da una copia dello script che stampa dbms_utility.get_time. In un programma reale tra un tentativo e l’altro conviene una pausa. Alla fine lo script fa rollback, quindi lo schema HR resta com’era.</aside>
+</section>

@@ -15,7 +15,8 @@ Questa cartella è indipendente dal resto del repository (il corso AI Basics).
 | `lab/novita_23_26_4.sql` | Tutti gli esempi con la sintassi della 23.26.4. |
 | `lab/equivalenti_fino_23_26_3.sql` | Gli stessi esempi per le release precedenti. Gira su 23.26.3; le istruzioni che falliscono di proposito sono marcate «ERRORE ATTESO». |
 | `slide-macro-with/` | Sorgenti delle 9 slide «Macro SQL e clausola WITH», nel formato del tipo Slides degli artifact di Claude: `deck.json` e una pagina HTML per slide. |
-| `slide-novita-plsql/` | Sorgenti delle 17 slide «Novità PL/SQL 26ai», nello stesso formato: le novità del linguaggio, le prove sulla 23.26.4 e i package nuovi. |
+| `slide-novita-plsql/` | Sorgenti delle 27 slide «Novità PL/SQL 26ai», nello stesso formato: le novità del linguaggio, dieci esempi completi con l'output della 23.26.4, le prove sulla 23.26.4 e i package nuovi. |
+| `esempi/` | Gli script delle slide «Esempio completo», tre dei quali con due sessioni, con le istruzioni per eseguirli e l'output ottenuto sulla 23.26.4. |
 | `note-plsql.md` | Le novità PL/SQL della serie 26ai fino alla 23.26.4, con esempi verificati. |
 | `verifiche/` | Gli script usati per le verifiche su 23.26.3 e su 23.26.4 e le istruzioni per rieseguirli. |
 
@@ -83,6 +84,11 @@ marcati «eseguito 23.26.4».
    su oltre 400.000 combinazioni, è nella pagina e in `verifiche/sulla_23_26_4/05_bar_chart_e_sessions.sql`.
 8. `FETCH FIRST … FOR UPDATE SKIP LOCKED`: due worker in parallelo si dividono la coda (lavori 1–5 e 6–10); `OFFSET`,
    `PERCENT` e `WITH TIES` danno ORA-01786.
+9. `RESETTABLE`: basta `alter package … compile body` per provocare ORA-04068 nelle altre sessioni; se la prima
+   chiamata dopo la ricompilazione va a un package senza `RESETTABLE`, l'errore azzera anche quelli `RESETTABLE`.
+10. Le forme estese del `CASE` valgono solo in PL/SQL: in una query danno ORA-00936 o ORA-02000.
+11. `json_value(… returning <tabella>%rowtype)` riempie un record in un'assegnazione PL/SQL; dentro una
+    `select … into` dà ORA-00911.
 
 ## Ancora da verificare
 

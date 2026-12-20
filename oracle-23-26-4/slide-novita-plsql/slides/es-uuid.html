@@ -1,0 +1,40 @@
+<section id="es-uuid" data-transition="fade" style="background:#F3F5F7;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="position:absolute;left:0;top:0;width:16px;height:1080px;background:#0A6B7A"></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#2A2306;background:#F2C14E;padding:4px 14px;border-radius:8px">23.26.4</p>
+<div style="display:flex;flex-direction:row;gap:10px;align-items:center">
+<x-icon name="Play" style="width:28px;height:28px;color:#0A6B7A"></x-icon>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Esempio completo</p>
+</div>
+</div>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#16212B">UUID versione 4 e 7, da SQL e da PL/SQL</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:48px;align-items:flex-start">
+<div style="width:920px;flex-shrink:0;background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Query, tabella e blocco PL/SQL</p>
+</div>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">select</span> <span style="color:#A9D99A">raw_to_uuid</span>(<span style="color:#F2C14E">uuid(4)</span>) v4, <span style="color:#A9D99A">raw_to_uuid</span>(<span style="color:#F2C14E">uuid(7)</span>) v7<br>&#160;&#160;<span style="color:#7CC3E0">from</span> dual <span style="color:#7CC3E0">connect by level</span> &lt;= <span style="color:#C7A8F2">3</span>;<br><br><span style="color:#7CC3E0">create table if not exists</span> ordini (<br>&#160;&#160;id&#160;&#160;&#160;&#160;&#160;&#160;<span style="color:#7CC3E0">raw</span>(<span style="color:#C7A8F2">16</span>) <span style="color:#7CC3E0">default</span> <span style="color:#F2C14E">uuid()</span> <span style="color:#7CC3E0">primary key</span>,<br>&#160;&#160;cliente <span style="color:#7CC3E0">varchar2</span>(<span style="color:#C7A8F2">30</span>));<br><span style="color:#7CC3E0">declare</span><br>&#160;&#160;l_id <span style="color:#7CC3E0">raw</span>(<span style="color:#C7A8F2">16</span>);<br><span style="color:#7CC3E0">begin</span><br>&#160;&#160;<span style="color:#7CC3E0">select</span> <span style="color:#F2C14E">uuid(7)</span> <span style="color:#7CC3E0">into</span> l_id;&#160;&#160;<span style="color:#8DA0AD">-- l_id := uuid(7): PLS-00201</span><br>&#160;&#160;<span style="color:#7CC3E0">insert into</span> ordini <span style="color:#7CC3E0">values</span> (l_id, <span style="color:#E9C27F">'Rossi'</span>);<br>&#160;&#160;<span style="color:#7CC3E0">insert into</span> ordini (cliente) <span style="color:#7CC3E0">values</span> (<span style="color:#E9C27F">'Bianchi'</span>);<br><span style="color:#7CC3E0">end</span>;<br>/</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">La query, colonna per colonna</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B;white-space:nowrap"><span style="color:#566573">v4 · casuale</span><br>828bc4b1-acce-<span style="color:#7F5200;font-weight:700">4</span>4c5-8865-cbc62c0143f9<br>5cc46e96-5308-<span style="color:#7F5200;font-weight:700">4</span>ae7-b522-336017ee8df6<br>0292bc4e-8a48-<span style="color:#7F5200;font-weight:700">4</span>e92-930b-85f18d833209<br><span style="color:#566573">v7 · prima il timestamp in ms</span><br><span style="color:#0A6B7A;font-weight:700">01a29113-51f4</span>-<span style="color:#7F5200;font-weight:700">7</span>600-9590-377629228a54<br><span style="color:#0A6B7A;font-weight:700">01a29113-51f4</span>-<span style="color:#7F5200;font-weight:700">7</span>553-9880-835872b92ee9<br><span style="color:#0A6B7A;font-weight:700">01a29113-51f4</span>-<span style="color:#7F5200;font-weight:700">7</span>26d-95c4-589a69aa0e97</p>
+</div>
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Ordini dopo il blocco</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B;white-space:nowrap"><span style="color:#0A6B7A;font-weight:700">01a29113-5201</span>-<span style="color:#7F5200;font-weight:700">7</span>043-a816-efe9dc78dd6f Rossi<br>b140e526-2123-<span style="color:#7F5200;font-weight:700">4</span>a7a-969c-8b1f9d98dd3a Bianchi</p>
+</div>
+<div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start">
+<p style="width:170px;flex-shrink:0;text-align:center;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#A1262C;background:#F6E0DF;padding:4px 0;border-radius:8px">ORA-00907</p>
+<p style="flex:1;font-size:28px;line-height:1.35;color:#16212B">default uuid(7) non è ancora ammesso</p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:48px">
+<p style="font-size:24px;color:#566573">Eseguito su Free 23.26.4 · script: oracle-23-26-4/esempi/06_uuid.sql</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#8DA0AD;white-space:nowrap">03 · 23.26.4</p>
+</div>
+<aside>UUID è una funzione SQL della 23.26.4 e RAW_TO_UUID converte il RAW(16) nella forma testuale con i trattini. La versione si legge nella prima cifra del terzo gruppo: 4 per i valori casuali, 7 per quelli ordinati nel tempo. In un UUID v7 le prime 12 cifre esadecimali sono l’istante di creazione in millisecondi dal 1970: 01a2911351f4 corrisponde al 20 dicembre 2026, ore 01:31:32.212 UTC. Le tre righe della query condividono il prefisso perché sono nate nello stesso millisecondo, e dentro lo stesso millisecondo l’ordine non è garantito; tra millisecondi diversi sì, ed è questo che rende i v7 adatti come chiave di un indice. In PL/SQL UUID non si assegna direttamente (PLS-00201): si passa da una select … into, che dalla 23ai non ha bisogno di FROM DUAL. Come DEFAULT di colonna funziona uuid() senza argomenti, che genera un v4, come mostra la riga Bianchi; uuid(7) come DEFAULT dà ancora ORA-00907. Eseguito su Free 23.26.4.</aside>
+</section>

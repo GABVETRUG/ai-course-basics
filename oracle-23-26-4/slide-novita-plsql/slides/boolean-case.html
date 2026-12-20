@@ -1,24 +1,42 @@
 <section id="boolean-case" data-transition="fade" style="background:#F3F5F7;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
 <div style="display:flex;flex-direction:column;gap:16px">
-<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Dalla 23ai</p>
-<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:700;line-height:1.1;color:#16212B">Funzioni BOOLEAN in SQL e CASE più espressivi</h2>
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#F3F5F7;background:#46545F;padding:4px 14px;border-radius:8px">23ai</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">SQL e PL/SQL</p>
+</div>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#16212B">Funzioni BOOLEAN in SQL e CASE più espressivi</h2>
 </div>
 <div style="display:flex;flex-direction:row;gap:40px">
 <div style="flex:1;display:flex;flex-direction:column;gap:16px">
-<div style="background:#0F1A22;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Una funzione come condizione</p>
+</div>
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">create or replace function</span> <span style="color:#A9D99A">guadagna_molto</span><br>&#160;&#160;( p_sal <span style="color:#7CC3E0">number</span> ) <span style="color:#7CC3E0">return</span> <span style="color:#F2C14E">boolean</span> <span style="color:#7CC3E0">is</span><br><span style="color:#7CC3E0">begin</span><br>&#160;&#160;<span style="color:#7CC3E0">return</span> p_sal &gt; <span style="color:#C7A8F2">15000</span>;<br><span style="color:#7CC3E0">end</span>;<br>/<br><span style="color:#7CC3E0">select</span> last_name <span style="color:#7CC3E0">from</span> hr.employees<br><span style="color:#7CC3E0">where</span>&#160;&#160;<span style="color:#F2C14E">guadagna_molto(salary)</span>;</p>
 </div>
-<p style="font-size:28px;line-height:1.4;color:#46545F">Eseguito su 23.26.3: King, Garcia e Yang. Niente «= TRUE», niente funzione di comodo che restituisce 1 o 0.</p>
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Risultato su 23.26.3</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B">King · Garcia · Yang</p>
+</div>
+<p style="font-size:28px;line-height:1.4;color:#46545F">Niente «= TRUE», niente funzione che restituisce 1 o 0.</p>
 </div>
 <div style="flex:1;display:flex;flex-direction:column;gap:16px">
-<div style="background:#0F1A22;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Liste e confronti parziali</p>
+</div>
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">case</span> n<br>&#160;&#160;<span style="color:#7CC3E0">when</span> <span style="color:#F2C14E">&lt; 0</span> <span style="color:#7CC3E0">then</span> …<br>&#160;&#160;<span style="color:#7CC3E0">when</span> <span style="color:#F2C14E">1, 3, 5, 7, 9</span> <span style="color:#7CC3E0">then</span> …<br>&#160;&#160;<span style="color:#7CC3E0">when</span> <span style="color:#F2C14E">between 10 and 99</span> <span style="color:#7CC3E0">then</span> …<br>&#160;&#160;<span style="color:#7CC3E0">when</span> <span style="color:#F2C14E">is null</span> <span style="color:#7CC3E0">then</span> …<br>&#160;&#160;<span style="color:#7CC3E0">else</span> …<br><span style="color:#7CC3E0">end case</span>;</p>
 </div>
-<p style="font-size:28px;line-height:1.4;color:#46545F">Eseguito su 23.26.3: −5, 7, 42, null e 8 finiscono nei cinque rami nell’ordine. Vale anche nelle espressioni CASE.</p>
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Risultato su 23.26.3</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B">−5 → negativo · 7 → dispari · 42 → due cifre · null → null · 8 → else</p>
+</div>
+<p style="font-size:28px;line-height:1.4;color:#46545F">Vale anche nelle espressioni CASE di PL/SQL, non in SQL.</p>
 </div>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566573">Eseguito su Oracle AI Database 26ai Free 23.26.3 · fonte: PL/SQL Language Reference 26</p>
-<aside>Con il tipo BOOLEAN in SQL, arrivato con la 23ai, una funzione PL/SQL che restituisce BOOLEAN si chiama direttamente da una query e si usa come condizione nella WHERE. Prima serviva una funzione di comodo che restituiva 1 o 0, o un VARCHAR2 Y/N. Il CASE semplice accetta liste di valori (when 1, 3, 5, 7, 9) e confronti parziali, chiamati dangling predicates nella documentazione (when &lt; 0, when between 10 and 99, when is null). Nella prova i valori −5, 7, 42, null e 8 sono finiti rispettivamente nei rami negativo, dispari, due cifre, null ed else. Funziona anche nelle espressioni: case i when 1, 2 then 'basso' when &gt; 3 then 'alto' else 'medio' end.</aside>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:48px">
+<p style="font-size:24px;color:#566573">Eseguito su Oracle AI Database 26ai Free 23.26.3 · fonte: PL/SQL Language Reference 26</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#8DA0AD;white-space:nowrap">04 · Dalla 23ai</p>
+</div>
+<aside>Con il tipo BOOLEAN in SQL, arrivato con la 23ai, una funzione PL/SQL che restituisce BOOLEAN si chiama direttamente da una query e si usa come condizione nella WHERE. Prima serviva una funzione di comodo che restituiva 1 o 0, o un VARCHAR2 Y/N. Il CASE semplice accetta liste di valori (when 1, 3, 5, 7, 9) e confronti parziali, chiamati dangling predicates nella documentazione (when &lt; 0, when between 10 and 99, when is null). Nella prova i valori −5, 7, 42, null e 8 sono finiti rispettivamente nei rami negativo, dispari, due cifre, null ed else. Funziona anche nelle espressioni: case i when 1, 2 then 'basso' when &gt; 3 then 'alto' else 'medio' end. Sono forme del solo PL/SQL: la stessa CASE scritta in una query dà ORA-00936, come mostra l’esempio completo che segue (verificato su 23.26.4).</aside>
 </section>

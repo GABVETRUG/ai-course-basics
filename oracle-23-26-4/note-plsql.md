@@ -129,7 +129,12 @@ sessione B lo richiama.
 I valori delle variabili si perdono comunque quando l'unità che li contiene viene ricompilata: `RESETTABLE` è adatto a
 package con dati ricostruibili, come cache e contatori.
 
-Script: `verifiche/plsql/resettable/`.
+Sulla 23.26.4 basta un `alter package … compile body` per provocare ORA-04068 nelle altre sessioni. L'ordine delle
+chiamate conta: se dopo la ricompilazione la prima chiamata va a un package senza `RESETTABLE`, l'errore scarta lo
+stato di tutti i package della sessione, anche di quelli `RESETTABLE`, che ripartono da 1. Nella stessa sessione che
+ricompila, invece, ORA-04068 non compare: senza `RESETTABLE` il contatore riparte da 1 senza errori.
+
+Script: `verifiche/plsql/resettable/`; esempio completo con due sessioni: `esempi/01_resettable_*.sql`.
 
 ### `WAIT` e `NOWAIT` nelle DML (23.26.2)
 
@@ -153,6 +158,10 @@ end;
 
 Verificato con la riga 100 bloccata da un'altra sessione: `nowait` dà ORA-00054 subito, `wait 3` dopo 3 secondi; sulle
 righe libere l'aggiornamento procede normalmente. Script: `verifiche/plsql/dml_nowait/`.
+
+Esempio completo con nuovi tentativi in un ciclo: `esempi/02_wait_*.sql`. Sulla 23.26.4 il primo tentativo sul
+reparto 100, con il dipendente 110 bloccato, dà ORA-00054 dopo 3,01 secondi e l'istruzione viene annullata per intero;
+il secondo aggiorna le 6 righe dopo 1,98 secondi, appena l'altra sessione fa rollback.
 
 ## Dalla 23ai, ancora poco conosciute
 
@@ -188,12 +197,17 @@ end case;
 
 Funziona anche nelle espressioni: `case i when 1, 2 then 'basso' when > 3 then 'alto' else 'medio' end`.
 
+Solo in PL/SQL: in una query la stessa CASE dà ORA-00936 (`when < 0`) o ORA-02000 (`when 1, 3, 5`), verificato su
+23.26.4. Una funzione PL/SQL che la usa si chiama invece da SQL senza problemi. Esempio completo: `esempi/07_case.sql`.
+
 ### `IF [NOT] EXISTS` anche per procedure e package
 
 - `create procedure if not exists p_demo …` non sovrascrive una procedura che esiste già: l'istruzione riesce ma il
   sorgente resta quello di prima.
 - `drop procedure if exists p_demo` non dà errore se la procedura non c'è.
 - `create or replace procedure if not exists …` dà ORA-11541: le due clausole non si combinano.
+- Il secondo `create … if not exists` risponde comunque «Procedure created.» o «Table created.»: una tabella ricreata
+  con una colonna in più resta com'era. Esempio completo: `esempi/08_if_not_exists.sql`.
 
 ### JSON e record PL/SQL
 
@@ -213,7 +227,9 @@ end;
 
 Produce il JSON della riga, con le chiavi non necessariamente nell'ordine delle colonne
 (`{"PHONE_NUMBER":"1.515.555.0100","JOB_ID":"AD_PRES","SALARY":24000,…}`). Nel verso opposto
-`json_value(doc, '$' returning t_emp)` riempie un record PL/SQL.
+`json_value(doc, '$' returning t_emp)` riempie un record PL/SQL. Sulla 23.26.4 funziona anche
+`returning hr.regions%rowtype`, ma solo come espressione PL/SQL, in un'assegnazione: dentro una `select … into` dà
+ORA-00911. Esempio completo: `esempi/09_json_record.sql`.
 
 ### Conversione automatica da PL/SQL a SQL
 

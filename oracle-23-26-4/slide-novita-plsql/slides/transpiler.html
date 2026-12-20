@@ -1,27 +1,47 @@
 <section id="transpiler" data-transition="fade" style="background:#F3F5F7;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
 <div style="display:flex;flex-direction:column;gap:16px">
-<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Dalla 23ai</p>
-<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:700;line-height:1.1;color:#16212B">Transpiler e RETURNING OLD/NEW</h2>
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#F3F5F7;background:#46545F;padding:4px 14px;border-radius:8px">23ai</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Prestazioni e DML</p>
+</div>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#16212B">Transpiler e RETURNING OLD/NEW</h2>
 </div>
 <div style="display:flex;flex-direction:row;gap:48px">
 <div style="width:1000px;display:flex;flex-direction:column;gap:24px">
-<div style="background:#0F1A22;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Una funzione PL/SQL in una query</p>
+</div>
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">create or replace function</span> <span style="color:#A9D99A">annuale</span>(p_sal <span style="color:#7CC3E0">number</span>, p_comm <span style="color:#7CC3E0">number</span>)<br>&#160;&#160;<span style="color:#7CC3E0">return</span> <span style="color:#7CC3E0">number</span> <span style="color:#7CC3E0">is</span><br><span style="color:#7CC3E0">begin</span><br>&#160;&#160;<span style="color:#7CC3E0">return</span> p_sal * <span style="color:#C7A8F2">12</span> * (<span style="color:#C7A8F2">1</span> + nvl(p_comm, <span style="color:#C7A8F2">0</span>));<br><span style="color:#7CC3E0">end</span>;<br>/<br><span style="color:#F2C14E">alter session set sql_transpiler = 'ON';</span></p>
 </div>
-<div style="background:#E3E9ED;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:12px">
-<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Predicato nel piano, OFF e ON</p>
-<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B;white-space:nowrap">filter("ANNUALE"("SALARY","COMMISSION_PCT")&gt;200000)<br>filter("SALARY"*12*(1+NVL("COMMISSION_PCT",0))&gt;200000)</p>
+<div style="background:#FBFCFD;border:1px solid #D3DAE1;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:12px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Predicato nel piano</p>
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="width:90px;flex-shrink:0;text-align:center;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#16212B;background:#D3DAE1;padding:4px 0;border-radius:8px">OFF</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.35;color:#16212B;white-space:nowrap">filter("ANNUALE"("SALARY","COMMISSION_PCT")&gt;200000)</p>
+</div>
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="width:90px;flex-shrink:0;text-align:center;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#1C6A40;background:#DBEFE2;padding:4px 0;border-radius:8px">ON</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.35;color:#16212B;white-space:nowrap">filter("SALARY"*12*(1+NVL("COMMISSION_PCT",0))&gt;200000)</p>
+</div>
 </div>
 </div>
 <div style="flex:1;display:flex;flex-direction:column;gap:16px">
-<div style="background:#0F1A22;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Prima e dopo</p>
+</div>
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">update</span> hr.employees<br><span style="color:#7CC3E0">set</span>&#160;&#160;&#160;&#160;salary = salary * <span style="color:#C7A8F2">1.1</span><br><span style="color:#7CC3E0">where</span>&#160;&#160;employee_id = <span style="color:#C7A8F2">100</span><br><span style="color:#F2C14E">returning old salary,</span><br><span style="color:#F2C14E">&#160;&#160;new salary</span><br><span style="color:#7CC3E0">into</span>&#160;&#160;&#160;l_old, l_new;</p>
 </div>
-<p style="font-size:28px;line-height:1.4;color:#46545F">Eseguito su 23.26.3: 24000 prima, 26400 dopo.</p>
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Risultato su 23.26.3</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B">24000 prima · 26400 dopo</p>
 </div>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566573">Eseguito su 23.26.3, dove sql_transpiler è OFF di default · fonte: PL/SQL Language Reference 26</p>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:48px">
+<p style="font-size:24px;color:#566573">Eseguito su 23.26.3, dove sql_transpiler è OFF di default · fonte: PL/SQL Language Reference 26</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#8DA0AD;white-space:nowrap">04 · Dalla 23ai</p>
+</div>
 <aside>Il transpiler converte automaticamente in SQL le funzioni PL/SQL semplici chiamate da una query. Su 23.26.3 il parametro sql_transpiler è OFF di default: con OFF il piano mostra la chiamata ANNUALE(SALARY, COMMISSION_PCT), con ON mostra direttamente l’espressione SALARY*12*(1+NVL(COMMISSION_PCT,0)). Così si evita il passaggio da SQL a PL/SQL a ogni riga e l’ottimizzatore vede l’espressione vera. Sulla destra, RETURNING con OLD e NEW restituisce in una sola istruzione il valore prima e dopo l’aggiornamento: nella prova 24000 e 26400. Prima serviva una SELECT in più o un trigger.</aside>
 </section>

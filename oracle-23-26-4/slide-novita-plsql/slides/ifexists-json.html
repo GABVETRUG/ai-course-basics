@@ -1,31 +1,50 @@
 <section id="ifexists-json" data-transition="fade" style="background:#E8EEF1;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
 <div style="display:flex;flex-direction:column;gap:16px">
-<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Dalla 23ai</p>
-<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:700;line-height:1.1;color:#16212B">IF NOT EXISTS e JSON dai record</h2>
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#F3F5F7;background:#46545F;padding:4px 14px;border-radius:8px">23ai</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Script e JSON</p>
+</div>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#16212B">IF NOT EXISTS e JSON dai record</h2>
 </div>
 <div style="display:flex;flex-direction:row;gap:40px">
-<div style="flex:1;display:flex;flex-direction:column;gap:16px">
-<div style="background:#0F1A22;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:12px">
+<div style="flex:1;display:flex;flex-direction:column;gap:20px">
+<div style="background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Script che si possono rilanciare</p>
+</div>
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">create procedure</span> <span style="color:#F2C14E">if not exists</span> p_demo <span style="color:#7CC3E0">is</span><br><span style="color:#7CC3E0">begin</span><br>&#160;&#160;<span style="color:#7CC3E0">null</span>;<br><span style="color:#7CC3E0">end</span>;<br>/<br><span style="color:#7CC3E0">drop procedure</span> <span style="color:#F2C14E">if exists</span> p_demo;</p>
 </div>
-<ul style="font-size:28px;line-height:1.4;color:#46545F">
-<li>Se p_demo esiste già, il CREATE non la sovrascrive.</li>
-<li>Se non esiste, il DROP non dà errore.</li>
-<li>Insieme a OR REPLACE non si può: ORA-11541.</li>
-</ul>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start">
+<p style="width:170px;flex-shrink:0;text-align:center;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#1C6A40;background:#DBEFE2;padding:4px 0;border-radius:8px">OK</p>
+<p style="flex:1;font-size:28px;line-height:1.35;color:#16212B">Se p_demo esiste già, il CREATE non la sovrascrive</p>
+</div>
+<div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start">
+<p style="width:170px;flex-shrink:0;text-align:center;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#1C6A40;background:#DBEFE2;padding:4px 0;border-radius:8px">OK</p>
+<p style="flex:1;font-size:28px;line-height:1.35;color:#16212B">Se non esiste, il DROP non dà errore</p>
+</div>
+<div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start">
+<p style="width:170px;flex-shrink:0;text-align:center;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#A1262C;background:#F6E0DF;padding:4px 0;border-radius:8px">ORA-11541</p>
+<p style="flex:1;font-size:28px;line-height:1.35;color:#16212B">Insieme a OR REPLACE non si può</p>
+</div>
+</div>
 </div>
 <div style="flex:1;display:flex;flex-direction:column;gap:16px">
-<div style="background:#0F1A22;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Da un record al JSON</p>
+</div>
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">declare</span><br>&#160;&#160;r hr.employees%<span style="color:#7CC3E0">rowtype</span>;<br>&#160;&#160;j <span style="color:#7CC3E0">json</span>;<br><span style="color:#7CC3E0">begin</span><br>&#160;&#160;<span style="color:#7CC3E0">select</span> * <span style="color:#7CC3E0">into</span> r <span style="color:#7CC3E0">from</span> hr.employees<br>&#160;&#160;<span style="color:#7CC3E0">where</span>&#160;&#160;employee_id = <span style="color:#C7A8F2">100</span>;<br>&#160;&#160;j := <span style="color:#F2C14E">json(r)</span>;<br><span style="color:#7CC3E0">end</span>;<br>/</p>
 </div>
-<div style="background:#F3F5F7;border-radius:16px;padding:20px 24px">
+<div style="background:#F3F5F7;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Risultato su 23.26.3</p>
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B">{"PHONE_NUMBER":"1.515.555.0100", "JOB_ID":"AD_PRES", "SALARY":24000, …}</p>
 </div>
-<p style="font-size:28px;line-height:1.4;color:#46545F">Al contrario, json_value(doc, '$' returning t_emp) riempie un record.</p>
 </div>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566573">Eseguito su Oracle AI Database 26ai Free 23.26.3</p>
-<aside>IF NOT EXISTS e IF EXISTS valgono anche per procedure, funzioni e package: gli script di installazione si possono rilanciare senza errori. Attenzione: CREATE IF NOT EXISTS non aggiorna un oggetto che c’è già, quindi non sostituisce CREATE OR REPLACE; le due clausole insieme danno ORA-11541. Sul lato JSON, il costruttore json() accetta record PL/SQL, anche quelli definiti con %ROWTYPE: la riga di King diventa un documento JSON in una sola istruzione. Le chiavi non seguono necessariamente l’ordine delle colonne. Nel verso opposto json_value con returning seguito da un tipo record riempie il record dai campi del documento. Tutto eseguito su 23.26.3.</aside>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:48px">
+<p style="font-size:24px;color:#566573">Eseguito su Oracle AI Database 26ai Free 23.26.3</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#8DA0AD;white-space:nowrap">04 · Dalla 23ai</p>
+</div>
+<aside>IF NOT EXISTS e IF EXISTS valgono anche per procedure, funzioni e package: gli script di installazione si possono rilanciare senza errori. Attenzione: CREATE IF NOT EXISTS non aggiorna un oggetto che c’è già, quindi non sostituisce CREATE OR REPLACE; le due clausole insieme danno ORA-11541. Sul lato JSON, il costruttore json() accetta record PL/SQL, anche quelli definiti con %ROWTYPE: la riga di King diventa un documento JSON in una sola istruzione. Le chiavi non seguono necessariamente l’ordine delle colonne. Nel verso opposto json_value con returning seguito da un tipo record riempie il record dai campi del documento, per esempio json_value(doc, '$' returning t_emp). Tutto eseguito su 23.26.3.</aside>
 </section>

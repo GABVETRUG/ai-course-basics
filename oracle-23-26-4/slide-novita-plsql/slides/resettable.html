@@ -1,24 +1,38 @@
 <section id="resettable" data-transition="fade" style="background:#F3F5F7;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
 <div style="display:flex;flex-direction:column;gap:16px">
-<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">23.26.0 · package</p>
-<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:700;line-height:1.1;color:#16212B">RESETTABLE contro ORA-04068</h2>
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#F3F5F7;background:#0A6B7A;padding:4px 14px;border-radius:8px">23.26.0</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Package</p>
 </div>
-<div style="display:flex;flex-direction:row;gap:48px">
-<div style="width:1000px;background:#0F1A22;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:12px">
-<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Su specifica e body</p>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#16212B">RESETTABLE contro ORA-04068</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:48px;align-items:flex-start">
+<div style="width:1000px;background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Specifica e body</p>
+</div>
 <p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">create or replace package</span> pkg_contatore <span style="color:#F2C14E">resettable</span> <span style="color:#7CC3E0">is</span><br>&#160;&#160;contatore <span style="color:#7CC3E0">number</span> := <span style="color:#C7A8F2">0</span>;<br>&#160;&#160;<span style="color:#7CC3E0">procedure</span> incrementa;<br><span style="color:#7CC3E0">end</span>;<br>/<br><span style="color:#7CC3E0">create or replace package body</span> pkg_contatore <span style="color:#F2C14E">resettable</span> <span style="color:#7CC3E0">is</span><br>&#160;&#160;<span style="color:#7CC3E0">procedure</span> incrementa <span style="color:#7CC3E0">is</span><br>&#160;&#160;<span style="color:#7CC3E0">begin</span><br>&#160;&#160;&#160;&#160;contatore := contatore + <span style="color:#C7A8F2">1</span>;<br>&#160;&#160;<span style="color:#7CC3E0">end</span>;<br><span style="color:#7CC3E0">end</span>;<br>/</p>
 </div>
-<div style="flex:1;display:flex;flex-direction:column;gap:32px">
-<div style="display:flex;flex-direction:column;gap:8px">
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<div style="background:#FBFCFD;border:1px solid #E7B9BC;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px">
 <h3 style="font-family:'Archivo', Arial, sans-serif;font-size:36px;font-weight:700;line-height:1.2;color:#16212B">Il problema</h3>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#A1262C;background:#F6E0DF;padding:4px 12px;border-radius:8px;white-space:nowrap">ORA-04068</p>
+</div>
 <p style="font-size:28px;line-height:1.4;color:#46545F">Se un package viene ricompilato mentre una sessione lo usa, alla chiamata successiva quella sessione riceve ORA-04068 e perde le variabili di tutti i package.</p>
 </div>
-<div style="display:flex;flex-direction:column;gap:8px">
+<div style="background:#FBFCFD;border:1px solid #BFDCC9;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px">
 <h3 style="font-family:'Archivo', Arial, sans-serif;font-size:36px;font-weight:700;line-height:1.2;color:#16212B">Con RESETTABLE</h3>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#1C6A40;background:#DBEFE2;padding:4px 12px;border-radius:8px;white-space:nowrap">OK</p>
+</div>
 <p style="font-size:28px;line-height:1.4;color:#46545F">La sessione scarta in silenzio lo stato del package e lo reinizializza alla chiamata successiva. Utile durante rilasci e patch.</p>
 </div>
 </div>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#566573">Sintassi eseguita su 23.26.3 · fonte: PL/SQL Language Reference 26, RESETTABLE Clause</p>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:48px">
+<p style="font-size:24px;color:#566573">Sintassi eseguita su 23.26.3 · fonte: PL/SQL Language Reference 26, RESETTABLE Clause</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#8DA0AD;white-space:nowrap">02 · 23.26.0 e 23.26.2</p>
+</div>
 <aside>ORA-04068 è l’errore classico dei rilasci: una sessione applicativa ha già istanziato un package, qualcuno lo ricompila, e la chiamata successiva di quella sessione fallisce con «existing state of packages has been discarded». Dalla 23.26.0 la clausola RESETTABLE, scritta dopo il nome nella specifica e nel body, dice a Oracle che lo stato del package si può scartare: la sessione non riceve l’errore e alla chiamata successiva il package esegue di nuovo la sua inizializzazione. La documentazione la consiglia anche per evitare ORA-04068 durante l’applicazione delle patch. La sintassi mostrata è stata eseguita su 23.26.3.</aside>
 </section>

@@ -1,0 +1,49 @@
+<section id="es-macro-tabella" data-transition="fade" style="background:#F3F5F7;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="position:absolute;left:0;top:0;width:16px;height:1080px;background:#0A6B7A"></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#2A2306;background:#F2C14E;padding:4px 14px;border-radius:8px">23.26.4</p>
+<div style="display:flex;flex-direction:row;gap:10px;align-items:center">
+<x-icon name="Play" style="width:28px;height:28px;color:#0A6B7A"></x-icon>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Esempio completo</p>
+</div>
+</div>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#16212B">Una vista con parametri e una vista polimorfica</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:48px;align-items:flex-start">
+<div style="width:900px;flex-shrink:0;display:flex;flex-direction:column;gap:24px">
+<div style="background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Due macro di tabella</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#2A2306;background:#F2C14E;padding:2px 12px;border-radius:8px">nuovo</p>
+</div>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">create or replace</span> <span style="color:#F2C14E">macro</span> <span style="color:#A9D99A">dept_totals</span> (hired_after <span style="color:#7CC3E0">date</span>) <span style="color:#7CC3E0">is</span><br>&#160;&#160;<span style="color:#7CC3E0">select</span> department_id, <span style="color:#7CC3E0">count</span>(*) emp#<br>&#160;&#160;&#160;&#160;<span style="color:#7CC3E0">from</span> hr.employees<br>&#160;&#160;&#160;<span style="color:#7CC3E0">where</span> hire_date &gt; hired_after<br>&#160;&#160;&#160;<span style="color:#7CC3E0">group by</span> department_id;<br><br><span style="color:#7CC3E0">create or replace</span> <span style="color:#F2C14E">macro</span> <span style="color:#A9D99A">get_3_rows</span> (table_name <span style="color:#F2C14E">table</span>) <span style="color:#7CC3E0">is</span><br>&#160;&#160;<span style="color:#7CC3E0">select</span> * <span style="color:#7CC3E0">from</span> table_name<br>&#160;&#160;&#160;<span style="color:#7CC3E0">order by</span> <span style="color:#C7A8F2">1</span> <span style="color:#7CC3E0">fetch first</span> <span style="color:#C7A8F2">3</span> <span style="color:#7CC3E0">rows only</span>;</p>
+</div>
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Nel dizionario: user_macros</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B;white-space:nowrap"><span style="color:#566573">NAME&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;PARAM_COUNT</span><br>DEPT_TOTALS&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;1<br>GET_3_ROWS&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;1</p>
+</div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<div style="background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Usate come tabelle</p>
+</div>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">select</span> department_id, department_name, emp#<br>&#160;&#160;<span style="color:#7CC3E0">from</span> <span style="color:#A9D99A">get_3_rows</span>(hr.departments)<br>&#160;&#160;<span style="color:#7CC3E0">left join</span> <span style="color:#A9D99A">dept_totals</span>(<span style="color:#7CC3E0">date</span> <span style="color:#E9C27F">'2015-01-01'</span>)<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span style="color:#7CC3E0">using</span> (department_id)<br>&#160;<span style="color:#7CC3E0">order by</span> department_id;</p>
+</div>
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Output su 23.26.4</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B;white-space:nowrap"><span style="color:#566573">DEPARTMENT_ID DEPARTMENT_NAME&#160;&#160;EMP#</span><br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;10 Administration<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;20 Marketing&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;1<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;30 Purchasing&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;4</p>
+</div>
+<div style="display:flex;flex-direction:row;gap:16px;align-items:flex-start">
+<p style="width:170px;flex-shrink:0;text-align:center;font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#16212B;background:#D3DAE1;padding:4px 0;border-radius:8px">left join</p>
+<p style="flex:1;font-size:28px;line-height:1.35;color:#16212B">Administration non ha assunti dopo il 2015: EMP# vuoto</p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:48px">
+<p style="font-size:24px;color:#566573">Eseguito su Free 23.26.4 · script: oracle-23-26-4/esempi/04_macro_tabella.sql</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#8DA0AD;white-space:nowrap">03 · 23.26.4</p>
+</div>
+<aside>Le due forme classiche delle macro di tabella, scritte con CREATE MACRO. dept_totals è una vista con parametri: conta per reparto i dipendenti assunti dopo una data. get_3_rows è una vista polimorfica: il parametro di tipo TABLE riceve una tabella qualsiasi e la macro ne restituisce le prime tre righe; order by 1 rende il risultato ripetibile. La query usa le due macro come tabelle: i primi tre reparti, con il numero di assunti dal 2015; Administration non ne ha, quindi la left join lascia EMP# vuoto. Le macro vengono espanse quando la query viene analizzata, quindi l’ottimizzatore vede una query normale. In USER_MACROS compaiono con il numero di parametri, PARAM_COUNT, e il corpo nella colonna DEFINITION. Eseguito su Free 23.26.4.</aside>
+</section>

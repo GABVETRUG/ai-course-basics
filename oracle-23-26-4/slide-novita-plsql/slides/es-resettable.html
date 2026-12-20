@@ -1,0 +1,39 @@
+<section id="es-resettable" data-transition="fade" style="background:#F3F5F7;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:32px">
+<div style="position:absolute;left:0;top:0;width:16px;height:1080px;background:#0A6B7A"></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#F3F5F7;background:#0A6B7A;padding:4px 14px;border-radius:8px">23.26.0</p>
+<div style="display:flex;flex-direction:row;gap:10px;align-items:center">
+<x-icon name="Play" style="width:28px;height:28px;color:#0A6B7A"></x-icon>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Esempio completo</p>
+</div>
+</div>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#16212B">Due sessioni, una ricompilazione, due esiti</h2>
+<p style="font-size:28px;line-height:1.35;color:#46545F">pkg_normale e pkg_reset hanno lo stesso codice: solo pkg_reset è RESETTABLE</p>
+</div>
+<div style="display:flex;flex-direction:row;gap:48px;align-items:flex-start">
+<div style="width:740px;flex-shrink:0;background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Sessione B · parte per prima</p>
+</div>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">set</span> serveroutput <span style="color:#7CC3E0">on</span> feedback <span style="color:#7CC3E0">off</span><br><span style="color:#7CC3E0">exec</span> pkg_normale.incrementa<br><span style="color:#7CC3E0">exec</span> pkg_normale.incrementa<br><span style="color:#7CC3E0">exec</span> pkg_reset.incrementa<br><span style="color:#7CC3E0">exec</span> pkg_reset.incrementa<br><span style="color:#8DA0AD">-- 8 secondi: intanto la sessione A ricompila</span><br><span style="color:#7CC3E0">exec</span> dbms_session.sleep(<span style="color:#C7A8F2">8</span>)<br><span style="color:#7CC3E0">exec</span> pkg_reset.incrementa<br><span style="color:#7CC3E0">exec</span> pkg_normale.incrementa<br><span style="color:#8DA0AD">-- ORA-04068 azzera anche DBMS_OUTPUT</span><br><span style="color:#7CC3E0">set</span> serveroutput <span style="color:#7CC3E0">on</span><br><span style="color:#7CC3E0">exec</span> pkg_normale.incrementa</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<div style="background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Sessione A · 3 secondi dopo</p>
+</div>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">alter package</span> pkg_normale <span style="color:#7CC3E0">compile body</span>;<br><span style="color:#7CC3E0">alter package</span> pkg_reset <span style="color:#7CC3E0">compile body</span>;</p>
+</div>
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Output della sessione B su 23.26.4</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B;white-space:nowrap">normale: 1<br>normale: 2<br>reset: 1<br>reset: 2<br><span style="color:#1C6A40;font-weight:700">reset: 3&#160;&#160;&#160;&#160;&#160;&#160;← il contatore continua</span><br><span style="color:#A1262C;font-weight:700">ORA-04068: existing state of packages has been discarded</span><br><span style="color:#566573">&#160;&#160;+ ORA-04061, ORA-04065, ORA-06508, ORA-06512</span><br><span style="color:#7F5200;font-weight:700">normale: 1&#160;&#160;&#160;&#160;← stato ripartito da zero</span></p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:48px">
+<p style="font-size:24px;color:#566573">Eseguito su Free 23.26.4 · script: oracle-23-26-4/esempi/01_resettable_*.sql</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#8DA0AD;white-space:nowrap">02 · 23.26.0 e 23.26.2</p>
+</div>
+<aside>Lo scenario completo della clausola RESETTABLE, con due sessioni vere. Preparazione: due package con lo stesso codice, un contatore nella specifica e una procedura che lo incrementa e lo stampa; solo pkg_reset è dichiarato RESETTABLE. La sessione B chiama due volte ciascun package e poi si ferma 8 secondi; dopo 3 secondi la sessione A esegue ALTER PACKAGE … COMPILE BODY su entrambi, e basta questo a invalidare lo stato nelle altre sessioni. Quando B riparte, pkg_reset continua da 3, perché è stato ricompilato solo il body; pkg_normale risponde con ORA-04068, seguito da ORA-04061, ORA-04065, ORA-06508 e ORA-06512. L’errore scarta lo stato di tutti i package della sessione, compreso DBMS_OUTPUT: per questo serve di nuovo set serveroutput on, e la chiamata successiva riparte da 1. L’ordine delle chiamate conta: se dopo la ricompilazione si chiama per primo pkg_normale, l’errore azzera anche pkg_reset, che riparte da 1 (verificato). Eseguito su Free 23.26.4; gli script sono nella cartella oracle-23-26-4/esempi.</aside>
+</section>

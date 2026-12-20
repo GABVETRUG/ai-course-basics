@@ -3,7 +3,7 @@
   "createdOnFiles": {"v": 1, "at": "2026-10-27T11:00:00Z"},
   "lists": "css",
   "title": "Novità PL/SQL 26ai",
-  "order": ["cover", "mappa", "resettable", "resettable-prova", "nowait", "worker", "worker-prova", "macro", "macro-prova", "ai-package", "annotate", "altre-api", "boolean-case", "ifexists-json", "transpiler", "vector-pkg", "riepilogo"],
+  "order": ["cover", "mappa", "resettable", "resettable-prova", "es-resettable", "nowait", "es-nowait", "worker", "es-worker", "worker-prova", "macro", "es-macro-tabella", "es-macro-with", "macro-prova", "es-uuid", "ai-package", "annotate", "altre-api", "boolean-case", "es-case", "ifexists-json", "es-ifexists", "es-json", "transpiler", "vector-pkg", "es-developer", "riepilogo"],
   "sections": {
     "s1": {"description": "Dove sono arrivate le novità PL/SQL fino alla 23.26.4", "start": "cover"},
     "s2": {"description": "Le novità delle release update 23.26.x", "start": "resettable"},

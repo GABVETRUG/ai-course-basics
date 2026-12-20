@@ -1,0 +1,36 @@
+<section id="es-developer" data-transition="fade" style="background:#F3F5F7;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="position:absolute;left:0;top:0;width:16px;height:1080px;background:#0A6B7A"></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#F3F5F7;background:#46545F;padding:4px 14px;border-radius:8px">23ai</p>
+<div style="display:flex;flex-direction:row;gap:10px;align-items:center">
+<x-icon name="Play" style="width:28px;height:28px;color:#0A6B7A"></x-icon>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Esempio completo</p>
+</div>
+</div>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#16212B">I metadati di una tabella, letti con JSON_TABLE</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:48px;align-items:flex-start">
+<div style="width:960px;flex-shrink:0;background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Blocco PL/SQL</p>
+</div>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">declare</span><br>&#160;&#160;md <span style="color:#7CC3E0">json</span> := <span style="color:#F2C14E">dbms_developer.get_metadata</span>(<br>&#160;&#160;&#160;&#160;name =&gt; <span style="color:#E9C27F">'DEPARTMENTS'</span>, schema =&gt; <span style="color:#E9C27F">'HR'</span>, level =&gt; <span style="color:#E9C27F">'BASIC'</span>);<br><span style="color:#7CC3E0">begin</span><br>&#160;&#160;<span style="color:#7CC3E0">for</span> c <span style="color:#7CC3E0">in</span> (<span style="color:#7CC3E0">select</span> * <span style="color:#7CC3E0">from</span> <span style="color:#A9D99A">json_table</span>(md,<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span style="color:#E9C27F">'$.objectInfo.columns[*]'</span> <span style="color:#7CC3E0">columns</span> (<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;nome <span style="color:#7CC3E0">path</span> <span style="color:#E9C27F">'$.name'</span>,<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;tipo <span style="color:#7CC3E0">path</span> <span style="color:#E9C27F">'$.dataType.type'</span>,<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;obbl <span style="color:#7CC3E0">path</span> <span style="color:#E9C27F">'$.notNull'</span>))) <span style="color:#7CC3E0">loop</span><br>&#160;&#160;&#160;&#160;dbms_output.put_line(<br>&#160;&#160;&#160;&#160;&#160;&#160;rpad(c.nome, <span style="color:#C7A8F2">16</span>) || rpad(c.tipo, <span style="color:#C7A8F2">10</span>) || c.obbl);<br>&#160;&#160;<span style="color:#7CC3E0">end loop</span>;<br><span style="color:#7CC3E0">end</span>;<br>/</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Il JSON restituito, per percorsi</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B;white-space:nowrap"><span style="color:#566573">objectType</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;"TABLE"<br><span style="color:#566573">objectInfo.name</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;"DEPARTMENTS"<br><span style="color:#0A6B7A;font-weight:700">objectInfo.columns[*]</span><br>&#160;&#160;<span style="color:#0A6B7A;font-weight:700">.name</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;"DEPARTMENT_ID"<br>&#160;&#160;<span style="color:#0A6B7A;font-weight:700">.notNull</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;true<br>&#160;&#160;<span style="color:#0A6B7A;font-weight:700">.dataType.type</span>&#160;&#160;&#160;&#160;&#160;&#160;"NUMBER"</p>
+</div>
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Output su 23.26.4</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B;white-space:nowrap">DEPARTMENT_ID&#160;&#160;&#160;NUMBER&#160;&#160;&#160;&#160;true<br>DEPARTMENT_NAME VARCHAR2&#160;&#160;true<br>MANAGER_ID&#160;&#160;&#160;&#160;&#160;&#160;NUMBER&#160;&#160;&#160;&#160;false<br>LOCATION_ID&#160;&#160;&#160;&#160;&#160;NUMBER&#160;&#160;&#160;&#160;false</p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:48px">
+<p style="font-size:24px;color:#566573">Eseguito su Free 23.26.4 · script: oracle-23-26-4/esempi/10_dbms_developer.sql</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#8DA0AD;white-space:nowrap">04 · Dalla 23ai</p>
+</div>
+<aside>DBMS_DEVELOPER.GET_METADATA, arrivato con la 23ai, restituisce in un valore di tipo JSON la descrizione di un oggetto. Con level =&gt; 'BASIC' il documento di una tabella contiene il tipo di oggetto, nome e schema e, in objectInfo.columns, una voce per colonna con nome, obbligatorietà e tipo di dato, più un etag. A destra la struttura, scritta per percorsi: sono gli stessi percorsi usati nella JSON_TABLE, che trasforma l’array delle colonne in righe da scorrere con un ciclo FOR. Il risultato è l’elenco delle colonne di DEPARTMENTS con tipo e obbligatorietà, un buon punto di partenza per generare documentazione o codice. Lo script 10 calcola anche, in un secondo blocco, le distanze tra i vettori [1, 2, 3] e [2, 2, 3]: euclidea 1.0000, coseno 0.0277. Eseguito su Free 23.26.4.</aside>
+</section>

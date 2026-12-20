@@ -1,0 +1,39 @@
+<section id="es-macro-with" data-transition="fade" style="background:#F3F5F7;color:#16212B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="position:absolute;left:0;top:0;width:16px;height:1080px;background:#0A6B7A"></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:row;gap:16px;align-items:center">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#2A2306;background:#F2C14E;padding:4px 14px;border-radius:8px">23.26.4</p>
+<div style="display:flex;flex-direction:row;gap:10px;align-items:center">
+<x-icon name="Play" style="width:28px;height:28px;color:#0A6B7A"></x-icon>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0A6B7A">Esempio completo</p>
+</div>
+</div>
+<h2 style="font-family:'Archivo', Arial, sans-serif;font-size:56px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#16212B">Macro scalari nella WITH e in PL/SQL</h2>
+</div>
+<div style="display:flex;flex-direction:row;gap:48px;align-items:flex-start">
+<div style="width:830px;flex-shrink:0;background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">Due macro scalari e una WITH</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;line-height:1.3;color:#2A2306;background:#F2C14E;padding:2px 12px;border-radius:8px">nuovo</p>
+</div>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">create or replace</span> <span style="color:#F2C14E">macro</span> <span style="color:#A9D99A">formatted_name</span><br>&#160;&#160;(given <span style="color:#7CC3E0">varchar2</span>, family <span style="color:#7CC3E0">varchar2</span>) <span style="color:#7CC3E0">is</span><br>&#160;&#160;family || <span style="color:#E9C27F">', '</span> || given;<br><br><span style="color:#7CC3E0">create or replace</span> <span style="color:#F2C14E">macro</span> <span style="color:#A9D99A">contains_z</span> (str <span style="color:#7CC3E0">varchar2</span>) <span style="color:#7CC3E0">is</span><br>&#160;&#160;(str <span style="color:#7CC3E0">like</span> <span style="color:#E9C27F">'%z%'</span> <span style="color:#7CC3E0">collate</span> binary_ci);<br><br><span style="color:#7CC3E0">with</span> nomi <span style="color:#7CC3E0">as</span> (<br>&#160;&#160;<span style="color:#7CC3E0">select</span> <span style="color:#A9D99A">formatted_name</span>(first_name, last_name) nome<br>&#160;&#160;&#160;&#160;<span style="color:#7CC3E0">from</span> hr.employees<br>&#160;&#160;&#160;<span style="color:#7CC3E0">where</span> <span style="color:#A9D99A">contains_z</span>(last_name)<br>)<br><span style="color:#7CC3E0">select</span> nome <span style="color:#7CC3E0">from</span> nomi <span style="color:#7CC3E0">order by</span> nome;</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<div style="background:#E3E9ED;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#566573">Output della WITH su 23.26.4</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#16212B;white-space:nowrap">Errazuriz, Alberto<br>Gietz, William<br>Martinez, Michael<br>Ozer, Lisa<br>Venzl, Timothy<br>Zlotkey, Eleni</p>
+</div>
+<div style="background:#0F1A22;border-radius:16px;padding:24px 32px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 32px rgba(15,26,34,0.16)">
+<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #22323D">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8DA0AD">In PL/SQL · dentro una select</p>
+</div>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#D8E3EB;white-space:nowrap"><span style="color:#7CC3E0">declare</span> n <span style="color:#7CC3E0">varchar2</span>(<span style="color:#C7A8F2">100</span>);<br><span style="color:#7CC3E0">begin</span><br>&#160;&#160;<span style="color:#7CC3E0">select</span> <span style="color:#A9D99A">formatted_name</span>(<span style="color:#E9C27F">'Steven'</span>, <span style="color:#E9C27F">'King'</span>) <span style="color:#7CC3E0">into</span> n;<br>&#160;&#160;dbms_output.put_line(n);&#160;&#160;<span style="color:#8DA0AD">-- King, Steven</span><br><span style="color:#7CC3E0">end</span>;<br>/</p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:48px">
+<p style="font-size:24px;color:#566573">Eseguito su Free 23.26.4 · script: oracle-23-26-4/esempi/05_macro_scalari_with.sql</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;color:#8DA0AD;white-space:nowrap">03 · 23.26.4</p>
+</div>
+<aside>Due macro scalari usate dentro una WITH, dove fino alla 23.26.3 le macro davano ORA-64630. formatted_name restituisce un’espressione: cognome, virgola e nome. contains_z ha il corpo tra parentesi, quindi è una condizione e si usa direttamente nella WHERE: cerca una z nel cognome senza distinguere maiuscole e minuscole, grazie a collate binary_ci. La WITH restituisce i sei dipendenti con una z nel cognome. In PL/SQL una macro non si chiama come una funzione: l’assegnazione diretta dà PLS-00905, mentre dentro una select … into funziona e restituisce King, Steven. Eseguito su Free 23.26.4.</aside>
+</section>
